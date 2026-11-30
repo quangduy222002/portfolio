@@ -1,6 +1,6 @@
 # Duy Q. — 3D portfolio & product demos
 
-Live: https://quangduy222002.github.io/meridian-tryon/
+Live: https://quangduy222002.github.io/portfolio/
 
 | Path      | What it is                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ These are enforced in code (see `packages/three-core`) and by `npm run budget` i
 
 ```bash
 npm install
-npm run dev          # portfolio + demos at http://localhost:4321/meridian-tryon/
+npm run dev          # portfolio + demos at http://localhost:4321/portfolio/
 npm run dev:store    # storefront on its own dev server
 npm run check        # typecheck + lint + format check
 npm run build        # web + store → apps/web/dist

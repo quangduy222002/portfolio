@@ -1,14 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Served from GitHub Pages under /meridian-tryon/. ARTIFACT=1 builds a copy for a claude.ai Artifact instead (see
+// Served from GitHub Pages under /portfolio/. ARTIFACT=1 builds a copy for a claude.ai Artifact instead (see
 // scripts/artifact.mjs): served from an unknown path, so every asset URL is relative.
 const artifact =
   /** @type {{ process?: { env: Record<string, string | undefined> } }} */ (globalThis).process?.env.ARTIFACT === '1';
 
 export default defineConfig({
   site: 'https://quangduy222002.github.io',
-  base: artifact ? '/' : '/meridian-tryon',
+  base: artifact ? '/' : '/portfolio',
   ...(artifact ? { outDir: './dist-artifact' } : {}),
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },

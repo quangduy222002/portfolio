@@ -48,7 +48,7 @@ real device; judge layout and errors, not speed.
 ## After finishing a change: ship it to `main`
 
 GitHub Pages is deployed by `.github/workflows/ci.yml` from `main`
-(https://quangduy222002.github.io/meridian-tryon/). The owner wants every finished change committed and pushed to
+(https://quangduy222002.github.io/portfolio/). The owner wants every finished change committed and pushed to
 `main` so it gets built:
 
 1. Re-run `./scripts/graphify.sh` and commit the refreshed `graphify-out/` with the change.

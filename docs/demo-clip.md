@@ -20,7 +20,7 @@
 - **Bản Artifact trên claude.ai (dùng bản này):** https://claude.ai/artifact/Ua1d6kNmTnyRrDnc1te8Qz
   - Phải đăng nhập claude.ai. Nút AI dùng tài khoản Claude của người xem, không cần API key.
   - Lần đầu bấm "Furnish" và lần đầu "Export", claude.ai hiện hộp xin phép: bấm cho phép, rồi **cắt hộp này khỏi clip**.
-- Bản GitHub Pages: https://quangduy222002.github.io/meridian-tryon/studio/ — giống hệt nhưng nút AI đòi API key. Chỉ
+- Bản GitHub Pages: https://quangduy222002.github.io/portfolio/studio/ — giống hệt nhưng nút AI đòi API key. Chỉ
   dùng nếu không quay được trên claude.ai, và khi đó bỏ cảnh AI (cảnh 7).
 - **Không quay bản `localhost`**: thanh công cụ dev của Astro hiện ở đáy màn hình.
 
@@ -155,7 +155,7 @@
 
 - **Hình:** cảnh 3D cuối, mờ dần sang màn hình trắng có chữ.
 - **Chữ trên hình:** `Floorwise` (dòng lớn) · `Import · Fix · Redesign` (dòng nhỏ) · đường link
-  `quangduy222002.github.io/meridian-tryon/studio`
+  `quangduy222002.github.io/portfolio/studio`
 - **EN:** "Floorwise. Import, fix, redesign."
 - **VI:** "Floorwise. Nhập, sửa, thiết kế lại."
 

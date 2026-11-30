@@ -20,7 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const web = join(root, 'apps/web');
 const dist = join(web, 'dist-artifact');
 const out = join(dist, 'publish');
-const SITE = 'https://quangduy222002.github.io/meridian-tryon/';
+const SITE = 'https://quangduy222002.github.io/portfolio/';
 
 if (!process.argv.includes('--no-build'))
   execFileSync('npx', ['astro', 'build'], { cwd: web, stdio: 'inherit', env: { ...process.env, ARTIFACT: '1' } });

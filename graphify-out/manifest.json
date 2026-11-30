@@ -1,8 +1,8 @@
 {
   "README.md": {
-    "mtime": 1794879915.7660491,
-    "seen": 1794883115.722016,
-    "ast_hash": "ed02aa21d7db31007d6a170b891e3997",
+    "mtime": 1796009796.481057,
+    "seen": 1796009839.279089,
+    "ast_hash": "dde94fd969a86c21ce8ceabe2617e8bf",
     "semantic_hash": ""
   },
   "scripts/graphify.sh": {
@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795166615.058262,
-    "seen": 1795166619.3089018,
-    "ast_hash": "a9bcf6036709f5e1435b2de8844dc1b0",
+    "mtime": 1796009796.4821222,
+    "seen": 1796009839.279088,
+    "ast_hash": "e1a4db40d0caba6486987d6433b1992e",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "apps/web/astro.config.mjs": {
-    "mtime": 1795166104.310591,
-    "seen": 1795166619.308827,
-    "ast_hash": "8bea113253a281101efa89e98f72705e",
+    "mtime": 1796009796.4845738,
+    "seen": 1796009839.279006,
+    "ast_hash": "ff4fb0d9d2aebfd568fbd78c7a98e8e5",
     "semantic_hash": ""
   },
   "apps/web/package.json": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/lib/paths.ts": {
-    "mtime": 1794879915.7816355,
-    "seen": 1794883115.7219641,
-    "ast_hash": "f71a0b0af306c57c5b45390ef60ee80a",
+    "mtime": 1796009796.4850829,
+    "seen": 1796009839.2790148,
+    "ast_hash": "351332c209ad506d2c74ced39f331fd7",
     "semantic_hash": ""
   },
   "apps/web/src/pages/box/index.astro": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "playwright.config.ts": {
-    "mtime": 1795142287.6148727,
-    "seen": 1795142292.0744221,
-    "ast_hash": "2b09e62ff87b3dafee06d9f8bc288a56",
+    "mtime": 1796009796.4815693,
+    "seen": 1796009839.279083,
+    "ast_hash": "185ede58d53e80c223a33e4929ac40cb",
     "semantic_hash": ""
   },
   "scripts/check-bundle.mjs": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "scripts/serve-dist.mjs": {
-    "mtime": 1795167838.546805,
-    "seen": 1795168375.840737,
-    "ast_hash": "a1fc6271c4bcee9916b2763a6bbf8a83",
+    "mtime": 1796009796.482601,
+    "seen": 1796009839.279087,
+    "ast_hash": "fdd86ac122ce16baf610725b89a58438",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/box/dieline.ts": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "scripts/artifact.mjs": {
-    "mtime": 1795167137.3289335,
-    "seen": 1795167448.539053,
-    "ast_hash": "ae3a1f1c52060c03cd53cb43fd5674de",
+    "mtime": 1796009796.4835634,
+    "seen": 1796009839.279084,
+    "ast_hash": "7e20eea997a2b23996a673aa23b861fc",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/export.ts": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "docs/demo-clip.md": {
-    "mtime": 1795141768.797547,
-    "seen": 1795142292.07443,
-    "ast_hash": "5c1fcbb177b4b20f2b31d7f977f4eab2",
+    "mtime": 1796009796.4831054,
+    "seen": 1796009839.279093,
+    "ast_hash": "c4964b9e12f5505c55f9c2d5a88a61e2",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/lighting.ts": {

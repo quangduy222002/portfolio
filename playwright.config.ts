@@ -12,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/meridian-tryon/`,
+    baseURL: `http://localhost:${PORT}/portfolio/`,
     trace: 'off',
     launchOptions: {
       // CI machines have no GPU: render WebGL in software so the 3D paths are exercised too.
@@ -27,7 +27,7 @@ export default defineConfig({
   webServer: {
     command: `node scripts/serve-dist.mjs`,
     env: { PORT: String(PORT) },
-    url: `http://localhost:${PORT}/meridian-tryon/`,
+    url: `http://localhost:${PORT}/portfolio/`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
