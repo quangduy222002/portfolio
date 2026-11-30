@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/tattoo.css';
@@ -78,6 +78,16 @@ const work = [
 const studio = ['DOF2jfyiRif', 'DYwfZhHsti5', 'DOBhApyE4yv', 'DS7b7E9k8Xv', 'DOP_jiBCYXC'];
 const hero = 'DMcZrEsSJpt';
 const portrait = 'DeTsbuFD8ec';
+// Every third work, 16 in all, for the 3D ring in the hero (small webp copies: they become textures).
+const ringCards = await Promise.all(
+  work
+    .filter((_, i) => i % 3 === 0)
+    .slice(0, 16)
+    .map(async (id) => ({
+      src: (await getImage({ src: img(id), width: 512, format: 'webp' })).src,
+      href: post(id, reels.has(id)),
+    })),
+);
 ---
 
 <BaseLayout
@@ -117,6 +127,13 @@ const portrait = 'DeTsbuFD8ec';
       fetchpriority="high"
     />
   </header>
+
+  <div id="stage" class="stage" data-cards={JSON.stringify(ringCards)}>
+    <canvas aria-label="Vòng ảnh hình xăm 3D: kéo để xoay, chạm vào ảnh để mở trên Instagram"></canvas>
+    <p class="stage-hint" aria-hidden="true">
+      Kéo để xoay · chạm để xem
+    </p>
+  </div>
 
   <main>
     <section id="work" aria-labelledby="work-title">
@@ -195,4 +212,18 @@ const portrait = 'DeTsbuFD8ec';
       </a>
     </div>
   </footer>
+
+  <script>
+    import { hasWebGL } from '@meridian/three-core/support';
+
+    // The photos are the first paint; the 3D ring (shared three.js chunk) loads once the browser is idle.
+    const stage = document.getElementById('stage')!;
+    if (hasWebGL()) {
+      const boot = () => import('../../scripts/tattoo/ring').then((m) => m.startRing(stage));
+      if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1200 });
+      else setTimeout(boot, 200);
+    } else {
+      stage.hidden = true;
+    }
+  </script>
 </BaseLayout>

@@ -50,6 +50,7 @@ test('tattoo portfolio shows the work grid without errors', async ({ page }) => 
   await page.goto('tattoo/');
   await expect(page.locator('h1')).toContainText('Mikey');
   await expect(page.locator('#work .grid img')).toHaveCount(49);
+  await expect(page.locator('#stage.ready')).toBeAttached({ timeout: 60_000 });
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796009605.6154733,
-    "seen": 1796009689.339773,
-    "ast_hash": "edb7ed1a5019347a7b81b779380a1c69",
+    "mtime": 1796010081.927855,
+    "seen": 1796010137.510701,
+    "ast_hash": "d4e407df181c6ceac98e98925c86de4b",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -828,9 +828,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tattoo/index.astro": {
-    "mtime": 1796009644.2024603,
-    "seen": 1796009689.339713,
-    "ast_hash": "38d7018e4c146f0ce485c880dcb40d8e",
+    "mtime": 1796010083.1086612,
+    "seen": 1796010137.506453,
+    "ast_hash": "30e216c6525217d88c93ee1779ae807d",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/ring.ts": {
+    "mtime": 1796010039.085902,
+    "seen": 1796010137.510664,
+    "ast_hash": "5ce8bafdefa92083051da36dc31c7877",
     "semantic_hash": ""
   },
   "package-lock.json": {
