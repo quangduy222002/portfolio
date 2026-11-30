@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796013560.4226878,
-    "seen": 1796013738.322824,
-    "ast_hash": "7441fb4298ac5dc17ad189e9f5dfae89",
+    "mtime": 1796015014.1276684,
+    "seen": 1796015393.954195,
+    "ast_hash": "69f9c2e318e7f7a737b40ebdd240d4a0",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/studio/detect.ts": {
-    "mtime": 1795425638.7213404,
-    "seen": 1795426139.5384588,
-    "ast_hash": "ba652dcf308eda96eb4e3ef8635aa1d6",
+    "mtime": 1796015055.5842965,
+    "seen": 1796015393.954164,
+    "ast_hash": "813b2e228f232a0671887aed1877a5f2",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/studio/drawing.ts": {

@@ -137,7 +137,11 @@ export function detectWalls(d: Drawing, region: Region): DetectResult {
    * a curved wall (a niche, a rounded corner), not a door's swing, which plans draw finer.
    */
   const wallTop = (() => {
-    if (wallPen === null) return null;
+    // Without a wall pen filter (few long lines in the fine pens), still the heaviest pen drawing a real share of them.
+    if (wallPen === null) {
+      const main = [...penLen].filter(([p, v]) => p > 0 && v >= totalPen * 0.1).map(([p]) => p);
+      return main.length >= 2 ? Math.max(...main) : null;
+    }
     const hp = [...penLen].filter(([p]) => p >= wallPen - 1e-6);
     const total = hp.reduce((t, [, v]) => t + v, 0);
     const main = hp.filter(([, v]) => v >= total * 0.25).map(([p]) => p);
@@ -819,6 +823,9 @@ export function detectWalls(d: Drawing, region: Region): DetectResult {
     if (plan.items.some((it) => Math.hypot(it.x - c.x, it.z - c.z) < 0.15)) continue;
     plan.items.push({ id: uid('i'), type: c.size > 0.26 ? 'columnLarge' : 'column', x: c.x, z: c.z, rot: 0 });
   }
+  // Doors standing between two wall ends with no wall of their own (a door between a WC's wall and a stair's): the
+  // swing shows them; the short wall between the jambs is built with the door in it.
+  doorsBetweenEnds(plan, segs, k, ox, oy, wallTop);
   // Single curves that close no real room: a built-in (a curved wardrobe front by a bed), not a wall.
   const builtIns: [number, number][][] = [];
   if (singles.length) {
@@ -1670,4 +1677,203 @@ function curvedBuiltIn(pts: [number, number][]): { id: string; def: CustomDef; x
     x: cx,
     z: cz,
   };
+}
+
+/**
+ * Door swings (quarter circles 0.5–1.3 m, drawn whole, dashed or in short straight pieces) whose hinge and closing end
+ * both land on free wall ends: the doorway between them has no wall of its own on the drawing, so it is added, with
+ * the door in it swinging the way drawn.
+ */
+function doorsBetweenEnds(plan: Plan, segs: Segment[], k: number, ox: number, oy: number, wallTop: number | null) {
+  type P = [number, number];
+  // Pieces of arcs in plan metres: curve chords, and short slanted strokes (dashes, or a curve exported as lines).
+  const bits = segs
+    .map((s) => ({
+      a: [(s.x1 * k - ox) / 1000, (oy - s.y1 * k) / 1000] as P,
+      b: [(s.x2 * k - ox) / 1000, (oy - s.y2 * k) / 1000] as P,
+      s,
+    }))
+    .filter(({ a, b, s }) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const slant = Math.abs(b[0] - a[0]) > 0.01 && Math.abs(b[1] - a[1]) > 0.01;
+      // Swings are drawn fine: heavier arcs are a stair's rounded end or a curved wall.
+      if (wallTop !== null && (s.pen ?? 0) > wallTop * 0.5) return false;
+      return s.curve ? L < 0.3 : slant && L < 0.15;
+    });
+  // Chain them: pieces in drawing order, gaps up to 8 cm (a dashed line's).
+  const arcs: P[][] = [];
+  for (const { a, b } of bits) {
+    const last = arcs[arcs.length - 1];
+    const end = last?.[last.length - 1];
+    if (end && Math.hypot(end[0] - a[0], end[1] - a[1]) < 0.08) last!.push(b);
+    else arcs.push([a, b]);
+  }
+  const free = () => {
+    const deg = new Map<string, number>();
+    for (const w of plan.walls) for (const id of [w.a, w.b]) deg.set(id, (deg.get(id) ?? 0) + 1);
+    return plan.nodes.filter((n) => deg.get(n.id) === 1);
+  };
+  for (const arc of arcs) {
+    if (arc.length < 4) continue;
+    const [p, q, r] = [arc[0]!, arc[Math.floor(arc.length / 2)]!, arc[arc.length - 1]!];
+    const D = 2 * (p[0] * (q[1] - r[1]) + q[0] * (r[1] - p[1]) + r[0] * (p[1] - q[1]));
+    if (Math.abs(D) < 1e-9) continue;
+    const sq = (t: P) => t[0] * t[0] + t[1] * t[1];
+    const h: P = [
+      (sq(p) * (q[1] - r[1]) + sq(q) * (r[1] - p[1]) + sq(r) * (p[1] - q[1])) / D,
+      (sq(p) * (r[0] - q[0]) + sq(q) * (p[0] - r[0]) + sq(r) * (q[0] - p[0])) / D,
+    ];
+    const rad = Math.hypot(p[0] - h[0], p[1] - h[1]);
+    if (rad < 0.5 || rad > 1.1) continue;
+    // A swing of at least 45° about the hinge (a dashed swing may lose its ends).
+    const cosA = ((p[0] - h[0]) * (r[0] - h[0]) + (p[1] - h[1]) * (r[1] - h[1])) / (rad * rad);
+    if (cosA > 0.7) continue;
+    const ends = free();
+    // A jamb is a free wall end, or a point on a wall's side (a door hung under a wall): found first, built only when
+    // both are there.
+    type Spot = { node: PlanNode } | { wall: Wall; t: number; at: P };
+    const spotAt = (t: P, reach: number): Spot | null => {
+      const n = ends.find((m) => Math.hypot(m.x - t[0], m.z - t[1]) < reach);
+      if (n) return { node: n };
+      for (const w of plan.walls) {
+        const a = plan.nodes.find((m) => m.id === w.a)!;
+        const b = plan.nodes.find((m) => m.id === w.b)!;
+        const [ex, ez] = [b.x - a.x, b.z - a.z];
+        const tt = ((t[0] - a.x) * ex + (t[1] - a.z) * ez) / (ex * ex + ez * ez || 1);
+        if (tt <= 0.05 || tt >= 0.95) continue;
+        const at: P = [a.x + ex * tt, a.z + ez * tt];
+        // Not inside an opening already there, nor on a scrap of wall (a curve's piece): a hinge stands on solid wall,
+        // which may run on in line beyond this piece (split where something meets it).
+        const LW = Math.hypot(ex, ez);
+        const onward = plan.walls
+          .filter((x) => x !== w && [x.a, x.b].some((id) => id === w.a || id === w.b))
+          .reduce((t, x) => {
+            const xa = plan.nodes.find((m) => m.id === x.a)!;
+            const xb = plan.nodes.find((m) => m.id === x.b)!;
+            const XL = Math.hypot(xb.x - xa.x, xb.z - xa.z) || 1;
+            const par = Math.abs(((xb.x - xa.x) * ex + (xb.z - xa.z) * ez) / (XL * (LW || 1)));
+            return par > 0.98 ? t + XL : t;
+          }, 0);
+        if (LW + onward < 0.8) continue;
+        if (plan.openings.some((o) => o.wall === w.id && Math.abs(o.t - tt) * LW < o.width / 2 + 0.05)) continue;
+        if (Math.hypot(at[0] - t[0], at[1] - t[1]) <= (w.thick ?? 0.15) / 2 + reach) return { wall: w, t: tt, at };
+      }
+      return null;
+    };
+    const posOf = (sp: Spot): P => ('node' in sp ? [sp.node.x, sp.node.z] : sp.at);
+    // A swing an existing door already accounts for (its jamb by the hinge, about as wide) adds nothing.
+    const explained = plan.openings.some((o) => {
+      if (o.kind !== 'door') return false;
+      const w = plan.walls.find((x) => x.id === o.wall);
+      if (!w) return false;
+      const a = plan.nodes.find((m) => m.id === w.a)!;
+      const b = plan.nodes.find((m) => m.id === w.b)!;
+      const c: P = [a.x + (b.x - a.x) * o.t, a.z + (b.z - a.z) * o.t];
+      const leaf = o.leaves === 2 ? o.width / 2 : o.width;
+      return Math.hypot(c[0] - h[0], c[1] - h[1]) < rad + 0.3 && Math.abs(leaf - rad) < 0.3;
+    });
+    if (explained) continue;
+    const hs = spotAt(h, 0.2);
+    if (!hs) continue;
+    const H = posOf(hs);
+    // The closing jamb: a free wall end one leaf's width from the hinge. A door hung on a wall's side closes at right
+    // angles to that wall, so there the jamb is a leaf's width out from it (a stub's end, a wall, or nothing drawn).
+    // Among free ends a leaf's width away, the one whose own wall runs in line with the doorway: the door closes
+    // against it (the hinge's wall may run along the open leaf instead, so it says nothing).
+    const dirOf = (n: PlanNode): P | null => {
+      const w = plan.walls.find((x) => x.a === n.id || x.b === n.id);
+      if (!w) return null;
+      const o = plan.nodes.find((m) => m.id === (w.a === n.id ? w.b : w.a))!;
+      const L = Math.hypot(o.x - n.x, o.z - n.z) || 1;
+      return [(o.x - n.x) / L, (o.z - n.z) / L];
+    };
+    let best: { n: PlanNode; score: number } | null = null;
+    for (const m of ends) {
+      if ('node' in hs && hs.node === m) continue;
+      const L = Math.hypot(m.x - H[0], m.z - H[1]);
+      if (Math.abs(L - rad) >= 0.2 || L <= 0.55 || L >= 1.4) continue;
+      const u: P = [(m.x - H[0]) / L, (m.z - H[1]) / L];
+      const own = dirOf(m);
+      const score = own ? Math.abs(own[0] * u[0] + own[1] * u[1]) : 0;
+      if (score >= 0.9 && (!best || score > best.score)) best = { n: m, score };
+    }
+    let jamb: PlanNode | undefined = best?.n;
+    let jambSpot: Spot | null = null;
+    let jampAt: P | null = null;
+    // (Only for a hinge well along a wall: one by a wall's end is that end's door, and the free-end rule decides.)
+    if (!jamb && 'wall' in hs && !ends.some((m) => Math.hypot(m.x - H[0], m.z - H[1]) < 0.35)) {
+      const a = plan.nodes.find((m) => m.id === hs.wall.a)!;
+      const b = plan.nodes.find((m) => m.id === hs.wall.b)!;
+      const WL = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      // A swing ending on the hinge wall's own line closes in that wall: the wall runs on through the doorway (its
+      // gap was bridged), so the door is cut into it there.
+      const [wx, wz] = [(b.x - a.x) / WL, (b.z - a.z) / WL];
+      const offLine = (t: P) => Math.abs(-(t[0] - a.x) * wz + (t[1] - a.z) * wx);
+      const inLine = [p, r].find((t) => offLine(t) < rad * 0.35);
+      if (inLine) {
+        const along = ((inLine[0] - H[0]) * wx + (inLine[1] - H[1]) * wz > 0 ? 1 : -1) * rad;
+        const t = Math.max(0.01, Math.min(0.99, hs.t + along / 2 / WL));
+        const free = !plan.openings.some((o) => o.wall === hs.wall.id && Math.abs(o.t - t) * WL < (o.width + rad) / 2);
+        if (free && rad < WL - 0.1) {
+          const flip = (q[0] - H[0]) * -wz + (q[1] - H[1]) * wx > 0 ? 1 : -1;
+          plan.openings.push({
+            id: uid('o'),
+            wall: hs.wall.id,
+            kind: 'door',
+            t,
+            width: Math.round(rad * 100) / 100,
+            flip,
+          });
+        }
+        continue;
+      }
+      let [nx, nz] = [-(b.z - a.z) / WL, (b.x - a.x) / WL];
+      if ((q[0] - H[0]) * nx + (q[1] - H[1]) * nz < 0) [nx, nz] = [-nx, -nz];
+      jampAt = [H[0] + nx * rad, H[1] + nz * rad];
+      jambSpot = spotAt(jampAt, 0.2);
+    }
+    if (!jamb && !jampAt) continue;
+    // An existing opening already spanning this doorway (a wide gap read as one door) keeps it.
+    const target: P | null = jamb ? [jamb.x, jamb.z] : jampAt;
+    if (target) {
+      const mid: P = [(H[0] + target[0]) / 2, (H[1] + target[1]) / 2];
+      const spanned = plan.openings.some((o) => {
+        const w = plan.walls.find((x) => x.id === o.wall);
+        if (!w) return false;
+        const a = plan.nodes.find((m) => m.id === w.a)!;
+        const b = plan.nodes.find((m) => m.id === w.b)!;
+        const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const [ux, uz] = [(b.x - a.x) / L, (b.z - a.z) / L];
+        const along = (mid[0] - a.x) * ux + (mid[1] - a.z) * uz;
+        const off = Math.abs(-(mid[0] - a.x) * uz + (mid[1] - a.z) * ux);
+        return off < 0.25 && Math.abs(along - o.t * L) < o.width / 2;
+      });
+      if (spanned) continue;
+    }
+    const hinge = 'node' in hs ? hs.node : splitWall(plan, hs.wall, hs.t);
+    if (!jamb) {
+      if (jambSpot) jamb = 'node' in jambSpot ? jambSpot.node : splitWall(plan, jambSpot.wall, jambSpot.t);
+      else {
+        jamb = { id: uid('n'), x: Math.round(jampAt![0] * 1000) / 1000, z: Math.round(jampAt![1] * 1000) / 1000 };
+        plan.nodes.push(jamb);
+      }
+    }
+    if (plan.walls.some((w) => (w.a === hinge.id && w.b === jamb.id) || (w.a === jamb.id && w.b === hinge.id)))
+      continue;
+    const L = Math.hypot(jamb.x - hinge.x, jamb.z - hinge.z);
+    const wall = { id: uid('w'), a: hinge.id, b: jamb.id, thick: 0.1 };
+    plan.walls.push(wall);
+    // Swings to the side the arc bulges to; hinged at node a (the hinge), hence hand -1 when it swings to the left.
+    const [ux, uz] = [(jamb.x - hinge.x) / L, (jamb.z - hinge.z) / L];
+    const flip = (q[0] - hinge.x) * -uz + (q[1] - hinge.z) * ux > 0 ? 1 : -1;
+    plan.openings.push({
+      id: uid('o'),
+      wall: wall.id,
+      kind: 'door',
+      t: 0.5,
+      width: Math.round((L - 0.02) * 100) / 100,
+      flip,
+      ...(flip > 0 ? { hand: -1 as const } : {}),
+    });
+  }
 }

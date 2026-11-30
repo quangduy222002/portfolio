@@ -810,6 +810,50 @@ test('floor plan import reads a U stair from its treads and a void from its labe
   expect(errors).toEqual([]);
 });
 
+test('floor plan import builds a door hung under a wall with no wall of its own', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('studio/');
+  await expect(page.locator('#viewer.ready')).toBeAttached({ timeout: 60_000 });
+  const line = (x1: number, y1: number, x2: number, y2: number) => [
+    '0',
+    'LINE',
+    '8',
+    'WALL',
+    '10',
+    x1,
+    '20',
+    y1,
+    '11',
+    x2,
+    '21',
+    y2,
+  ];
+  const rect = (x0: number, y0: number, x1: number, y1: number) => [
+    ...line(x0, y0, x1, y0),
+    ...line(x1, y0, x1, y1),
+    ...line(x1, y1, x0, y1),
+    ...line(x0, y1, x0, y0),
+  ];
+  const dxf = [
+    ...['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC'],
+    ...['0', 'SECTION', '2', 'ENTITIES'],
+    ...rect(0, 0, 6000, 4000),
+    ...rect(200, 200, 5800, 3800),
+    // A partition across the room, and a door hung under it: its swing about (3000, 2500), 800 wide, nothing else.
+    ...line(200, 2500, 5800, 2500),
+    ...line(200, 2600, 5800, 2600),
+    ...['0', 'ARC', '8', 'DOOR', '10', 3000, '20', 2500, '40', 800, '50', 270, '51', 360],
+    ...['0', 'ENDSEC', '0', 'EOF'],
+  ].join('\n');
+  await page
+    .locator('#file')
+    .setInputFiles({ name: 'hung.dxf', mimeType: 'application/dxf', buffer: Buffer.from(dxf) });
+  await boxOnSheet(page, -50, -50, 6050, 4050);
+  await page.locator('#detectBtn').click();
+  await expect(page.locator('.toast')).toContainText('1 door');
+  expect(errors).toEqual([]);
+});
+
 test('floor plan import reads door and fixture symbols', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('studio/');
