@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/assets/tattoo-design/tip.json": {
-    "mtime": 1796011446.219566,
-    "seen": 1796011512.585966,
-    "ast_hash": "e9b77b7957add728cf07c627bbf78e19",
+    "mtime": 1796011568.8025918,
+    "seen": 1796011623.0721622,
+    "ast_hash": "39920944a9487e1734b671953f8fe415",
     "semantic_hash": ""
   },
   "apps/web/src/components/tattoo/Bleed.astro": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "scripts/tattoo-design.mjs": {
-    "mtime": 1796011445.2608874,
-    "seen": 1796011512.586046,
-    "ast_hash": "3656ebebde4d019af6df2b3b566498f3",
+    "mtime": 1796011567.7660258,
+    "seen": 1796011623.0722408,
+    "ast_hash": "49b515235ebba261347a00ccaa9cc31e",
     "semantic_hash": ""
   },
   "package-lock.json": {
