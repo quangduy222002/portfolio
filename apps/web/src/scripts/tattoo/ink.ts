@@ -19,22 +19,22 @@ import designUrl from '../../assets/tattoo-design/design.png?url';
 import design from '../../assets/tattoo-design/tip.json';
 
 /*
- * Scroll inks one of Mikey's real tattoos (the cat with sunglasses) onto a forearm, with the machine riding the line.
- * scripts/tattoo-design.mjs traced it from the photo: each pixel of design.png stores coverage (green) and coverage ×
- * the moment the needle reaches it (red), so the shader only compares that moment with the scroll: no per-frame uploads.
+ * Scroll inks a tattoo design onto a forearm, with the machine riding the line. scripts/tattoo-design.mjs prepares it
+ * from the line art: each pixel of design.png stores coverage (green) and coverage × the moment the needle reaches it
+ * (red), so the shader only compares that moment with the scroll: no per-frame uploads.
  */
-// Forearm: a lathe from wrist (y = 0) to elbow (y = LENGTH), wider than the screen so its ends never show.
+// Forearm, standing upright: a lathe from wrist (y = 0, bottom) to elbow (y = LENGTH, top), taller than the screen so
+// its ends never show.
 const LENGTH = 7;
 const radiusAt = (y: number) => {
   const s = y / LENGTH;
   return 0.3 + 0.16 * Math.sin(Math.min(1, s * 1.25) * Math.PI * 0.55) - 0.02 * smoothstep(0.85, 1, s);
 };
-// Where the design sits on the lathe's UVs (u around, v along): centred on the side facing the camera, wrapping
-// a quarter of the way round (nudged toward the top, which the raised camera sees square-on), as long as the
-// photo's proportions need.
-const UH = 0.25;
-const VH = (design.aspect * UH * Math.PI * 2 * radiusAt(LENGTH / 2)) / LENGTH;
-const RECT = { v0: 0.5 - VH / 2, vh: VH, u0: 0.46 - UH / 2, uh: UH };
+// Where the design sits on the lathe's UVs (u around, v along): centred on the side facing the camera, its width
+// wrapping a quarter of the way round and its height running up the arm, in the design's own proportions.
+const UH = 0.26;
+const VH = (UH * Math.PI * 2 * radiusAt(LENGTH / 2)) / design.aspect / LENGTH;
+const RECT = { v0: 0.5 - VH / 2, vh: VH, u0: 0.5 - UH / 2, uh: UH };
 
 export async function startInk(section: HTMLElement) {
   const canvas = section.querySelector('canvas')!;
@@ -69,7 +69,7 @@ export async function startInk(section: HTMLElement) {
         '#include <map_fragment>',
         `#include <map_fragment>
         float inkAmt = 0.0;
-        vec2 d = vec2((vArmUv.y - uRect.x) / uRect.y, (vArmUv.x - uRect.z) / uRect.w);
+        vec2 d = vec2((vArmUv.x - uRect.z) / uRect.w, 1.0 - (vArmUv.y - uRect.x) / uRect.y); // design x around, y down the arm
         if (d.x > 0.0 && d.x < 1.0 && d.y > 0.0 && d.y < 1.0) {
           vec4 s = texture2D(uDesign, d);
           float when = min(s.r / max(s.g, 0.004), 1.0);
@@ -85,8 +85,7 @@ export async function startInk(section: HTMLElement) {
   };
   const profile = Array.from({ length: 64 }, (_, i) => new Vector2(radiusAt((i / 63) * LENGTH), (i / 63) * LENGTH));
   const arm = new Mesh(new LatheGeometry(profile, 96, Math.PI), skin);
-  arm.rotation.z = -Math.PI / 2; // wrist on the left
-  arm.position.set(-LENGTH * (RECT.v0 + RECT.vh / 2), -0.15, 0);
+  arm.position.y = -LENGTH * (RECT.v0 + RECT.vh / 2); // design centred on the origin
   scene.add(arm);
 
   const machine = buildMachine();
@@ -103,8 +102,8 @@ export async function startInk(section: HTMLElement) {
   const normal = new Vector3();
   const place = (t: number) => {
     const [x, y] = design.tip[Math.min(design.tip.length - 1, Math.floor(t * design.tip.length))]!;
-    const v = RECT.v0 + x * RECT.vh;
-    const u = RECT.u0 + y * RECT.uh;
+    const v = RECT.v0 + (1 - y) * RECT.vh;
+    const u = RECT.u0 + x * RECT.uh;
     const along = v * LENGTH;
     const phi = Math.PI + u * Math.PI * 2;
     const r = radiusAt(along);
@@ -138,10 +137,10 @@ export async function startInk(section: HTMLElement) {
       drawn.value = draw;
 
       const out = smoothstep(0.9, 1, p);
-      camera.position.set(0.35 - draw * 0.3, 0.75 + out * 0.4, 2.5 + out * 0.9).multiplyScalar(back);
-      camera.lookAt(0, -0.05, 0);
+      camera.position.set(0.3 - draw * 0.3, 0.25, 2.65 + out * 0.25).multiplyScalar(back);
+      camera.lookAt(0, back > 1 ? 0.55 : 0, 0); // phones: the design sits in the lower half, under the copy
 
-      const step = draw < 0.3 ? 0 : draw < 0.72 ? 1 : 2; // glass and head, then paw and body, then lenses and ears
+      const step = draw < 0.2 ? 0 : draw < 0.8 ? 1 : 2; // leaves and bacon, then pan, eggs and flame, then smoke dots
       if (step !== shown) {
         steps.forEach((s, i) => s.classList.toggle('on', i === step));
         shown = step;
@@ -156,7 +155,7 @@ export async function startInk(section: HTMLElement) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = 34;
-    back = w / h < 1 ? 2.15 / Math.max(0.45, w / h) ** 0.35 : 1; // phones: step back to keep the whole design in frame
+    back = w / h < 0.75 ? 1.9 : 1; // phones: step back so the arm is narrower than the screen
     camera.updateProjectionMatrix();
     loop.invalidate();
   };

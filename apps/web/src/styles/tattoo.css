@@ -344,6 +344,12 @@ body.tattoo {
   .tattoo .stage {
     height: 300px;
   }
+  .tattoo .ink-copy {
+    inset: 0 0 auto;
+    top: 0;
+    padding: 24px var(--pad) 48px;
+    background: linear-gradient(var(--bg) 70%, transparent);
+  }
   .tattoo .strip {
     grid-auto-columns: 58%;
   }
