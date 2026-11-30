@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796010495.9260008,
-    "seen": 1796010921.064509,
-    "ast_hash": "6835577ec4155f2d10555b30088e5686",
+    "mtime": 1796013560.4226878,
+    "seen": 1796013738.322824,
+    "ast_hash": "7441fb4298ac5dc17ad189e9f5dfae89",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -828,21 +828,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tattoo/index.astro": {
-    "mtime": 1796011905.036361,
-    "seen": 1796012062.033948,
-    "ast_hash": "55aa1e0816b4445a90750058e6d3ec45",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/ring.ts": {
-    "mtime": 1796010039.085902,
-    "seen": 1796010137.510664,
-    "ast_hash": "5ce8bafdefa92083051da36dc31c7877",
-    "semantic_hash": ""
-  },
-  "apps/web/src/assets/tattoo-design/tip.json": {
-    "mtime": 1796011826.22129,
-    "seen": 1796012062.033934,
-    "ast_hash": "f408b3de95e93bf74eb0bb05e91eeb20",
+    "mtime": 1796013677.8134456,
+    "seen": 1796013738.322757,
+    "ast_hash": "5556b0a8c1a928bd95474e285f1b6f7c",
     "semantic_hash": ""
   },
   "apps/web/src/components/tattoo/Bleed.astro": {
@@ -863,22 +851,22 @@
     "ast_hash": "b0b0c4f46cd5941b21c662f04d02ef68",
     "semantic_hash": ""
   },
-  "apps/web/src/scripts/tattoo/ink.ts": {
-    "mtime": 1796011999.119483,
-    "seen": 1796012062.0339909,
-    "ast_hash": "ff7bff5df4d5a21c7225f1969725202e",
-    "semantic_hash": ""
-  },
   "apps/web/src/scripts/tattoo/machine.ts": {
     "mtime": 1796010624.6388743,
     "seen": 1796010921.064487,
     "ast_hash": "34d9786409a02b5f99b6d11395eef1b3",
     "semantic_hash": ""
   },
-  "scripts/tattoo-design.mjs": {
-    "mtime": 1796012023.113875,
-    "seen": 1796012062.034013,
-    "ast_hash": "798cded8ef14968eed4525e35b088bcd",
+  "apps/web/src/scripts/tattoo/motion.ts": {
+    "mtime": 1796013677.8136067,
+    "seen": 1796013738.3228009,
+    "ast_hash": "101768ae21312469002de1961c1a13cf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/wall.ts": {
+    "mtime": 1796013604.6489275,
+    "seen": 1796013738.3228018,
+    "ast_hash": "6edc297f8f96d25864c71617b136b57f",
     "semantic_hash": ""
   },
   "package-lock.json": {

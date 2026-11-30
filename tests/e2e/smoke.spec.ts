@@ -50,10 +50,23 @@ test('tattoo portfolio shows the work grid without errors', async ({ page }) => 
   await page.goto('tattoo/');
   await expect(page.locator('h1')).toHaveAttribute('aria-label', 'Mikey');
   await expect(page.locator('#work .grid img')).toHaveCount(49);
-  for (const ready of ['#markI.ready', '#ink.ready', '#stage.ready'])
+  for (const ready of ['#markI.ready', '#stage.ready'])
     await expect(page.locator(ready)).toBeAttached({ timeout: 60_000 });
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
+});
+
+test('tattoo style pills filter the work grid', async ({ page }) => {
+  await page.goto('tattoo/');
+  const pill = page.locator('.pill[data-style="Con vật"]');
+  await pill.scrollIntoViewIfNeeded();
+  await pill.click();
+  await expect(pill).toHaveAttribute('aria-pressed', 'true');
+  const shown = await page.locator('#work .grid li:not([hidden])').count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(49);
+  await pill.click();
+  await expect(page.locator('#work .grid li:not([hidden])')).toHaveCount(49);
 });
 
 test('portfolio links to every live demo', async ({ page }) => {

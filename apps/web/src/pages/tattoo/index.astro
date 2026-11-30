@@ -76,16 +76,71 @@ const work = [
   'DMnFwedS7JJ',
   'DMnFgMtSmMX',
 ];
+// Styles, tagged by eye from the photos: they drive the filter pills over the grid.
+const STYLES = ['Fine line', 'Blackwork', 'Màu', 'Chữ', 'Con vật', 'Mini'] as const;
+type Style = (typeof STYLES)[number];
+const tags: Record<string, Style[]> = {
+  DeJgq8OsyNs: ['Blackwork'],
+  DdskOZ4M5vK: ['Fine line', 'Con vật'],
+  DdVble1MaJ3: ['Màu'],
+  'DctDDxIs-tH': ['Chữ'],
+  DcPeB86M9Bw: ['Màu', 'Fine line'],
+  DbAYnJxMUq7: ['Chữ'],
+  Da6sIcEsMf1: ['Màu'],
+  DaXB5RLMqEF: ['Chữ', 'Mini'],
+  DZ3siRTsEyg: ['Màu'],
+  DZrE6DGs600: ['Blackwork'],
+  DXrJna8EfTT: ['Blackwork'],
+  DXrJI2Vj9vW: ['Fine line', 'Con vật'],
+  DXitq6BDvAn: ['Chữ', 'Mini'],
+  DXirNn9lN4V: ['Màu', 'Mini'],
+  'DXhiDQ-D550': ['Fine line', 'Con vật'],
+  DXgbp_lDUXA: ['Blackwork'],
+  DXgFPV3FEqL: ['Màu', 'Mini'],
+  DXemDrfDwqJ: ['Blackwork'],
+  DXdpHqnDnLy: ['Fine line'],
+  DXawGQCj6lY: ['Màu', 'Mini'],
+  DXVeHA3jy1d: ['Fine line', 'Con vật'],
+  DXMPYCVlUxn: ['Fine line'],
+  DXIx0UKj6vV: ['Chữ'],
+  DXGNLT6j_fO: ['Fine line'],
+  'DVtjBcNE5Q-': ['Blackwork'],
+  'DUVn-VWE5vQ': ['Màu', 'Con vật'],
+  DUGU4NxD88O: ['Màu', 'Con vật'],
+  DSWa3R9gRT2: ['Blackwork', 'Con vật'],
+  DQoGrm_k4A9: ['Blackwork'],
+  DPy0CTHEx8V: ['Blackwork'],
+  'DPwlOFyk-1l': ['Màu', 'Fine line'],
+  DPdWWXhDzrC: ['Blackwork'],
+  DOv2x68E7JT: ['Blackwork', 'Con vật'],
+  DOY8PVoE7bJ: ['Màu'],
+  DOSytDhkz4g: ['Chữ', 'Mini'],
+  DOQdkiFE_L8: ['Fine line', 'Chữ'],
+  DOQcwHvj1xW: ['Fine line', 'Mini'],
+  DOELGbZkzZW: ['Blackwork', 'Con vật'],
+  DN5pEUEE16D: ['Con vật'],
+  DNsxmXz5ksL: ['Chữ', 'Fine line'],
+  DNdTWqkSw8e: ['Fine line'],
+  DNYI0ffSOgP: ['Con vật', 'Blackwork'],
+  'DNP3LLEy-W1': ['Con vật'],
+  DM4iQeAyAkX: ['Blackwork'],
+  DMvPu_7SF2R: ['Blackwork'],
+  DMsV_meyb_x: ['Blackwork'],
+  DMnId2Fyuny: ['Fine line', 'Chữ'],
+  DMnFwedS7JJ: ['Con vật'],
+  DMnFgMtSmMX: ['Con vật'],
+};
+const marquee = ['Fine line', 'Blackwork', 'Màu nước', 'Chữ viết tay', 'Bấm khuyên', 'Mini tattoo'];
 const studio = ['DOF2jfyiRif', 'DYwfZhHsti5', 'DOBhApyE4yv', 'DS7b7E9k8Xv', 'DOP_jiBCYXC'];
 const hero = 'DMcZrEsSJpt';
 const portrait = 'DeTsbuFD8ec';
-// Every third work, 16 in all, for the 3D ring in the hero (small webp copies: they become textures).
-const ringCards = await Promise.all(
+// Every other work, 24 in all, pinned on the 3D flash wall (small webp copies: they become textures).
+const wallCards = await Promise.all(
   work
-    .filter((_, i) => i % 3 === 0)
-    .slice(0, 16)
+    .filter((_, i) => i % 2 === 0)
+    .slice(0, 24)
     .map(async (id) => ({
-      src: (await getImage({ src: img(id), width: 512, format: 'webp' })).src,
+      src: (await getImage({ src: img(id), width: 384, format: 'webp' })).src,
       href: post(id, reels.has(id)),
     })),
 );
@@ -93,35 +148,57 @@ const ringCards = await Promise.all(
 
 <BaseLayout
   title="Mikey — Mini Tattoo"
-  description="Hình xăm mini, fine line và màu nước của Mikey. Xem tác phẩm và đặt lịch qua Instagram."
+  description="Mikey xăm mấy hình nho nhỏ ở Q7 – Nhà Bè: nét mảnh, chữ viết tay, màu nước, mấy con vật hơi láo. Xem hình rồi inbox Instagram đặt lịch nha."
   image={img(hero)}
   themeColor="#0d0c0b"
   bodyClass="tattoo"
   lang="vi"
 >
+  <div class="progress" aria-hidden="true"></div>
+  <div class="fx-grain" aria-hidden="true"></div>
+  <div id="cursor" aria-hidden="true">
+    <span></span>
+  </div>
   <header class="hero">
     <h1 class="mark" aria-label="Mikey">
-      <span aria-hidden="true">M</span>
-      <span id="markI" class="mark-i" aria-hidden="true">
+      <span class="mark-l" aria-hidden="true">
+        M
+      </span>
+      <span id="markI" class="mark-i mark-l" aria-hidden="true">
         <span class="mark-fallback">I</span>
         <canvas></canvas>
       </span>
-      <span aria-hidden="true">KEY</span>
+      {['K', 'E', 'Y'].map((l) => (
+        <span class="mark-l" aria-hidden="true">
+          {l}
+        </span>
+      ))}
     </h1>
     <div class="hero-row">
       <div class="hero-text">
-        <p class="eyebrow">Tiệm xăm &amp; bấm khuyên · Quận 7 – Nhà Bè</p>
-        <p class="tagline">mini tattoo</p>
-        <p class="lede">
-          Hình xăm nhỏ, nét mảnh, có hồn. Mỗi thiết kế được vẽ riêng cho bạn, từ dòng chữ viết tay đến một chú mèo đeo
-          kính.
+        <p class="eyebrow" data-rv="up">
+          Xăm &amp; bấm khuyên · Q7 – Nhà Bè
         </p>
-        <div class="cta">
-          <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
-            Đặt lịch
+        <p class="tagline" data-rv="up">
+          mini tattoo
+        </p>
+        <p class="lede" data-rv="up">
+          Mình chuyên mấy hình nho nhỏ thôi, nhưng hình nào cũng vẽ riêng cho từng người. Một dòng chữ, một chú mèo đeo
+          kính hay cái gì đang lởn vởn trong đầu bạn, cứ nhắn mình, hai đứa ngồi vẽ ra.
+        </p>
+        <div class="cta" data-rv="up">
+          <a
+            class="btn"
+            href="https://www.instagram.com/mikeyminitattoo/"
+            target="_blank"
+            rel="noopener"
+            data-cursor
+            data-magnetic
+          >
+            Inbox đặt lịch
           </a>
-          <a class="link" href="#work">
-            Xem tác phẩm ↓
+          <a class="link" href="#work" data-cursor>
+            Xem hình đã xăm ↓
           </a>
         </div>
       </div>
@@ -137,48 +214,41 @@ const ringCards = await Promise.all(
     </div>
   </header>
 
-  <div id="stage" class="stage" data-cards={JSON.stringify(ringCards)}>
-    <canvas aria-label="Vòng ảnh hình xăm 3D: kéo để xoay, chạm vào ảnh để mở trên Instagram"></canvas>
-    <p class="stage-hint" aria-hidden="true">
-      Kéo để xoay · chạm để xem
-    </p>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">{[0, 1].map(() => marquee.map((m) => <span>{m}</span>))}</div>
   </div>
 
-  <section id="ink" class="ink" aria-labelledby="ink-title">
-    <div class="ink-pin">
-      <canvas aria-hidden="true"></canvas>
-      <div class="ink-copy">
-        <p class="eyebrow">Cuộn để xăm</p>
-        <h2 id="ink-title">Từng nét một</h2>
-        <ol class="ink-steps">
-          <li data-step class="on">
-            <b>01</b> Lá và thịt xông khói
-          </li>
-          <li data-step>
-            <b>02</b> Chảo, trứng và ngọn lửa
-          </li>
-          <li data-step>
-            <b>03</b> Khói, chấm phá, hoàn thiện
-          </li>
-        </ol>
-        <a class="ink-source" href={post('DdVble1MaJ3')} target="_blank" rel="noopener">
-          Bảng line của hình xăm thật này ↗
-        </a>
-      </div>
-    </div>
-  </section>
+  <div id="stage" class="stage" data-cards={JSON.stringify(wallCards)}>
+    <canvas aria-label="Tường ảnh hình xăm 3D: rê đèn để xem, chạm vào ảnh để mở trên Instagram"></canvas>
+    <p class="stage-hint" aria-hidden="true">
+      Rê đèn soi thử · bấm để mở bài
+    </p>
+  </div>
 
   <Bleed id="bleed-down" />
   <main>
     <section id="work" class="paper" aria-labelledby="work-title">
       <div class="head">
-        <h2 id="work-title">Tác phẩm</h2>
-        <p>{work.length} hình · chạm để xem trên Instagram</p>
+        <h2 id="work-title" data-rv-mask>
+          <span class="mask-line">
+            <span>Hình đã xăm</span>
+          </span>
+        </h2>
+        <p id="workCount" data-rv="up">
+          {work.length} hình · bấm hình nào là ra bài trên IG
+        </p>
+      </div>
+      <div id="pit" class="pit" role="group" aria-label="Lọc theo phong cách">
+        {STYLES.map((s) => (
+          <button type="button" class="pill" data-style={s} aria-pressed="false">
+            {s}
+          </button>
+        ))}
       </div>
       <ul class="grid">
         {work.map((id) => (
-          <li>
-            <a href={post(id, reels.has(id))} target="_blank" rel="noopener">
+          <li data-tags={(tags[id] ?? []).join('|')}>
+            <a href={post(id, reels.has(id))} target="_blank" rel="noopener" data-cursor="Xem">
               <Image
                 src={img(id)}
                 alt={reels.has(id) ? 'Video hình xăm của Mikey' : 'Hình xăm của Mikey'}
@@ -195,29 +265,37 @@ const ringCards = await Promise.all(
 
     <section class="about" aria-labelledby="about-title">
       <Image
-        class="about-img"
+        class="about-img parallax"
         src={img(portrait)}
         alt="Chân dung Mikey"
         widths={[400, 800]}
         sizes="(max-width: 760px) 100vw, 36vw"
       />
       <div>
-        <h2 id="about-title">Call me Mikey 🐰</h2>
+        <h2 id="about-title" data-rv-mask>
+          <span class="mask-line">
+            <span>Call me Mikey 🐰</span>
+          </span>
+        </h2>
         <p>
-          Mình làm chủ{' '}
+          Mình là Mikey, chủ xị của{' '}
           <a href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
             @mikeyminitattoo
           </a>
-          , tiệm xăm và bấm khuyên ở Quận 7 – Nhà Bè, TP.HCM. Mình thích những hình nhỏ: fine line, chữ viết tay, màu
-          nước, và cả những con vật dễ thương có chút "láo".
+          , tiệm xăm với bấm khuyên nho nhỏ ở Q7 – Nhà Bè. Mình mê hình nhỏ: nét mảnh, chữ viết tay, màu nước, thêm mấy
+          con vật nhìn thì cute mà mặt hơi láo.
         </p>
-        <p>Nhắn tin để đặt lịch, gửi ý tưởng hoặc hỏi giá qua Instagram.</p>
+        <p>Muốn xăm thì inbox mình nha: gửi ý tưởng, hỏi giá, hỏi "có đau không" cũng được luôn 😌</p>
       </div>
     </section>
 
     <section aria-labelledby="studio-title">
       <div class="head">
-        <h2 id="studio-title">Ở tiệm</h2>
+        <h2 id="studio-title" data-rv-mask>
+          <span class="mask-line">
+            <span>Một ngày ở tiệm</span>
+          </span>
+        </h2>
       </div>
       <ul class="strip">
         {studio.map((id) => (
@@ -237,10 +315,14 @@ const ringCards = await Promise.all(
   </main>
 
   <footer class="foot">
-    <h2>Có ý tưởng rồi?</h2>
+    <h2 data-rv-mask>
+      <span class="mask-line">
+        <span>Nghĩ ra hình rồi hả?</span>
+      </span>
+    </h2>
     <div class="cta">
       <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
-        Nhắn @mikeyminitattoo
+        Inbox @mikeyminitattoo
       </a>
       <a class="link" href={ig} target="_blank" rel="noopener">
         @mikey0220_._
@@ -251,23 +333,27 @@ const ringCards = await Promise.all(
   <script>
     import { hasWebGL } from '@meridian/three-core/support';
     import { initBleeds } from '../../scripts/tattoo/bleed';
+    import { initReveals } from '../../lib/dom/reveal';
+    import { initCursor } from '../../lib/dom/chrome';
+    import { initMagnetic, initPills } from '../../scripts/tattoo/motion';
 
     initBleeds();
+    initReveals();
+    initCursor(document.getElementById('cursor'));
+    initMagnetic();
+    initPills(document.getElementById('pit')!, document.getElementById('workCount')!);
     // The text and photos are the first paint; the 3D scenes (shared three.js chunk) load once the browser is idle.
     const markI = document.getElementById('markI')!;
     const stage = document.getElementById('stage')!;
-    const ink = document.getElementById('ink')!;
     if (hasWebGL()) {
       const boot = () => {
         void import('../../scripts/tattoo/hero').then((m) => m.startHeroMachine(markI));
-        void import('../../scripts/tattoo/ink').then((m) => m.startInk(ink));
-        void import('../../scripts/tattoo/ring').then((m) => m.startRing(stage));
+        void import('../../scripts/tattoo/wall').then((m) => m.startWall(stage));
       };
       if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1200 });
       else setTimeout(boot, 200);
     } else {
       stage.hidden = true;
-      ink.hidden = true;
     }
   </script>
 </BaseLayout>

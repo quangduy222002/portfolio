@@ -94,58 +94,6 @@ body.tattoo {
   border-radius: 4px;
 }
 
-/* Scroll-inked forearm: a tall section whose canvas stays pinned while the scroll draws the tattoo. */
-.tattoo .ink {
-  height: 320vh;
-  border-top: 1px solid var(--line);
-}
-.tattoo .ink-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-.tattoo .ink canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1s var(--ease-out);
-}
-.tattoo .ink.ready canvas {
-  opacity: 1;
-}
-.tattoo .ink-copy {
-  position: absolute;
-  top: clamp(24px, 6vh, 64px);
-  left: var(--pad);
-  pointer-events: none;
-}
-.tattoo .ink-steps {
-  list-style: none;
-  margin-top: 20px;
-  font-size: 17px;
-}
-.tattoo .ink-steps li {
-  color: var(--muted);
-  opacity: 0.45;
-  transition:
-    opacity 0.4s,
-    color 0.4s;
-}
-.tattoo .ink-steps li.on {
-  color: var(--ink);
-  opacity: 1;
-}
-.tattoo .ink-steps b {
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--accent);
-  margin-right: 10px;
-}
-
 /* Ink-bleed seam (see bleed.ts); the band itself is paper, the SVG paints the ink. */
 .tattoo .bleed {
   height: clamp(110px, 16vw, 230px);
@@ -174,10 +122,10 @@ body.tattoo {
   background: #ddd5c9;
 }
 
-/* 3D ring of works: fades in once the scene has compiled; hidden without WebGL. */
+/* 3D flash wall of works: fades in once the scene has compiled; hidden without WebGL. */
 .tattoo .stage {
   position: relative;
-  height: clamp(340px, 62vh, 640px);
+  height: clamp(420px, 80vh, 780px);
   border-top: 1px solid var(--line);
   opacity: 0;
   transition: opacity 1s var(--ease-out);
@@ -189,7 +137,6 @@ body.tattoo {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: grab;
   touch-action: pan-y;
 }
 .tattoo .stage-hint {
@@ -342,13 +289,11 @@ body.tattoo {
     grid-template-columns: 1fr;
   }
   .tattoo .stage {
-    height: 300px;
+    height: 150vw;
+    max-height: 90svh;
   }
-  .tattoo .ink-copy {
-    inset: 0 0 auto;
-    top: 0;
-    padding: 24px var(--pad) 48px;
-    background: linear-gradient(var(--bg) 70%, transparent);
+  .tattoo .stage-hint {
+    display: none; /* no lamp to steer without a mouse; the prints still open on tap */
   }
   .tattoo .strip {
     grid-auto-columns: 58%;
@@ -368,15 +313,266 @@ body.tattoo {
     transition: none;
   }
 }
-.tattoo .ink-source {
-  display: inline-block;
-  margin-top: 18px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  pointer-events: auto;
+
+/* ================= motion ================= */
+
+/* Custom cursor ring (lib/dom/chrome initCursor) with a label over photos. */
+.tattoo #cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 1px solid rgb(241 236 228 / 0.6);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  transition:
+    opacity 0.4s,
+    width 0.35s var(--ease-out),
+    height 0.35s var(--ease-out),
+    margin 0.35s var(--ease-out),
+    background 0.35s;
 }
-.tattoo .ink-source:hover {
-  color: var(--ink);
+.tattoo #cursor.on {
+  opacity: 1;
+}
+.tattoo #cursor.act {
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  background: rgb(241 236 228);
+}
+.tattoo #cursor span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+@media (hover: none) {
+  .tattoo #cursor {
+    display: none;
+  }
+}
+
+/* Reading progress along the top edge. */
+.tattoo .progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .tattoo .progress {
+    display: none;
+  }
+}
+@keyframes grow-x {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Wordmark: letters rise in one after another; the hero photo unveils from the bottom. */
+.tattoo .mark-l {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tattoo .mark-l {
+    animation: letter-rise 1.1s var(--ease-out) backwards;
+  }
+  .tattoo .mark-l:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .tattoo .mark-l:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .tattoo .mark-l:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .tattoo .mark-l:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .tattoo .hero-img {
+    animation: unveil 1.4s 0.3s var(--ease-out) backwards;
+  }
+}
+@keyframes letter-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+    rotate: 6deg;
+    filter: blur(8px);
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0 0 round 4px);
+    scale: 1.12;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 4px);
+  }
+}
+
+/* Magnetic button: the pull is set inline by motion.ts; this eases it back. */
+.tattoo [data-magnetic] {
+  transition:
+    translate 0.5s var(--ease-out),
+    background 0.2s;
+}
+
+/* Marquee of styles: moves with the scroll (no autoplay, so nothing runs on its own). */
+.tattoo .marquee {
+  overflow: clip;
+  padding: clamp(14px, 2vw, 26px) 0;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tattoo .marquee-track {
+  display: inline-flex;
+  gap: 0.6em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(44px, 8vw, 120px);
+  line-height: 1;
+}
+.tattoo .marquee-track span:nth-child(odd) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--muted);
+}
+.tattoo .marquee-track span::after {
+  content: '✦';
+  margin-left: 0.6em;
+  font-size: 0.4em;
+  vertical-align: middle;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .tattoo .marquee-track {
+      animation: slide-left linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes slide-left {
+  from {
+    translate: 5% 0;
+  }
+  to {
+    translate: -45% 0;
+  }
+}
+
+/* Work grid: each photo is unveiled and settles from a slight zoom as it scrolls in. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .tattoo .grid li a {
+      animation: unveil-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    .tattoo .grid li img {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    .tattoo .about-img.parallax {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .tattoo .strip li {
+      animation: rise linear both;
+      animation-timeline: view(inline);
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes unveil-up {
+  from {
+    clip-path: inset(35% 0 0 0);
+    opacity: 0.2;
+  }
+}
+@keyframes settle {
+  from {
+    scale: 1.25;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 50px;
+  }
+  to {
+    translate: 0 -50px;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+
+/* Style pills: a pit above the grid where they land; draggable, tap to filter. */
+.tattoo .pit {
+  position: relative;
+  height: 130px;
+  margin-bottom: 22px;
+  border-bottom: 1px dashed #cdbfae;
+  touch-action: pan-y;
+}
+.tattoo .pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--paper-ink);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.tattoo .pill:nth-child(3n + 1) {
+  background: #f2c9b3;
+}
+.tattoo .pill:nth-child(3n + 2) {
+  background: #e2d6f2;
+}
+.tattoo .pill.grab {
+  cursor: grabbing;
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.18);
+  z-index: 2;
+}
+.tattoo .pill[aria-pressed='true'] {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+.tattoo .pit.waiting .pill {
+  visibility: hidden;
 }
