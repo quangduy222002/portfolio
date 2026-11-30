@@ -68,15 +68,19 @@ export async function startInk(section: HTMLElement) {
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
+        float inkAmt = 0.0;
         vec2 d = vec2((vArmUv.y - uRect.x) / uRect.y, (vArmUv.x - uRect.z) / uRect.w);
         if (d.x > 0.0 && d.x < 1.0 && d.y > 0.0 && d.y < 1.0) {
           vec4 s = texture2D(uDesign, d);
           float when = min(s.r / max(s.g, 0.004), 1.0);
-          float ink = s.g * step(when, uProgress);
-          float fresh = ink * (1.0 - smoothstep(0.0, 0.08, uProgress - when)); // just-inked lines are still wet
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.03, 0.04), ink * 0.94);
-          diffuseColor.rgb += vec3(0.25, 0.02, 0.0) * fresh;
+          // Full strength wherever there is ink, softened only across the edge for anti-aliasing.
+          inkAmt = smoothstep(0.2, 0.7, s.g) * step(when, uProgress);
         }`,
+      )
+      // Ink replaces the lit colour, so lights and skin reflections never grey it out: one even black everywhere.
+      .replace(
+        '#include <opaque_fragment>',
+        'outgoingLight = mix(outgoingLight, vec3(0.012, 0.011, 0.014), inkAmt);\n#include <opaque_fragment>',
       );
   };
   const profile = Array.from({ length: 64 }, (_, i) => new Vector2(radiusAt((i / 63) * LENGTH), (i / 63) * LENGTH));
@@ -137,7 +141,7 @@ export async function startInk(section: HTMLElement) {
       camera.position.set(0.35 - draw * 0.3, 0.75 + out * 0.4, 2.5 + out * 0.9).multiplyScalar(back);
       camera.lookAt(0, -0.05, 0);
 
-      const step = draw < 0.18 ? 0 : draw < 0.72 ? 1 : 2; // glass, then head and glasses, then ears and paw
+      const step = draw < 0.3 ? 0 : draw < 0.72 ? 1 : 2; // glass and head, then paw and body, then lenses and ears
       if (step !== shown) {
         steps.forEach((s, i) => s.classList.toggle('on', i === step));
         shown = step;
