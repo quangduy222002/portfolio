@@ -1551,7 +1551,8 @@ test('Claude reads a style from a reference photo and furnishes the main room li
     'base64',
   );
   await page.locator('#photoIn').setInputFiles({ name: 'loft.png', mimeType: 'image/png', buffer: png });
-  await expect(page.locator('#photoPrev')).not.toHaveAttribute('hidden', '');
+  // The preview appears after the photo is decoded and re-encoded, which a loaded CI runner can take a while to do.
+  await expect(page.locator('#photoPrev')).not.toHaveAttribute('hidden', '', { timeout: 30_000 });
   await page.locator('#photoGo').click();
   await expect(page.locator('#styleDlg')).not.toBeVisible({ timeout: 30_000 });
   // (The toast naming the style can be gone, or replaced, by the time a slow machine looks: the saved plan says it.)
