@@ -1,26 +1,29 @@
-// Redraws one of Mikey's real tattoos from its photo as clean line art for the /tattoo/ forearm scene.
+// Traces one of Mikey's real tattoo designs (his line art) into clean data for the /tattoo/ forearm scene.
 //   node scripts/tattoo-design.mjs
 // Output: apps/web/src/assets/tattoo-design/{design.png, tip.json}
 //   design.png  G = ink coverage, R = coverage × drawing time (0 → 1): the shader reads time = R / G.
 //   tip.json    where the needle is at each of TIP_STEPS moments, in 0–1 image coordinates.
-// The photo's lines are wobbly and uneven (skin, camera, healing), so they are not copied pixel for pixel: each line is
-// thinned to its centre, smoothed and straightened, then redrawn at one even width. Solid areas (the lenses, the wine)
+// The drawing is small and its lines pixel-stepped, so they are not copied pixel for pixel: each line is thinned to its
+// centre, smoothed and straightened, then redrawn at one even width. Solid areas (the lenses, the wine)
 // stay solid with smoothed edges. Lines are drawn in pen order (nearest next stroke), solid areas fill in after them.
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const SRC = 'apps/web/src/assets/tattoo/DdskOZ4M5vK.jpg'; // cat with sunglasses and a glass of wine
-const CROP = { left: 350, top: 450, width: 510, height: 430 };
+// Mikey's line art for the cat with sunglasses and a glass of wine (the tattoo in post DdskOZ4M5vK), trimmed to the ink.
+const SRC = 'apps/web/src/assets/tattoo-design/source.jpg';
 const OUT = 'apps/web/src/assets/tattoo-design';
-const S = 2; // work and output at twice the crop's resolution
+const S = 3.4; // the drawing is small: trace it at ~1000 px wide
 const TIP_STEPS = 400;
 const PEN_UP = 24; // px of "travel" counted between strokes
 
-const w = CROP.width * S;
-const h = CROP.height * S;
+const trimmed = await sharp(SRC)
+  .trim({ threshold: 40 })
+  .extend({ top: 6, bottom: 6, left: 6, right: 6, background: '#fff' })
+  .toBuffer({ resolveWithObject: true });
+const w = Math.round(trimmed.info.width * S);
+const h = Math.round(trimmed.info.height * S);
 const n = w * h;
-const { data: grey } = await sharp(SRC)
-  .extract(CROP)
+const { data: grey } = await sharp(trimmed.data)
   .resize(w, h, { kernel: 'lanczos3' })
   .greyscale()
   .blur(1.2)
