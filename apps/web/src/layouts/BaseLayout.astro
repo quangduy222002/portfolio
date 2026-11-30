@@ -15,16 +15,25 @@ interface Props {
   themeColor?: string;
   favicon?: string;
   bodyClass?: string;
+  lang?: string;
 }
 
-const { title, description, image, themeColor = '#0b0a09', favicon = 'favicon.svg', bodyClass } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  themeColor = '#0b0a09',
+  favicon = 'favicon.svg',
+  bodyClass,
+  lang = 'en',
+} = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = image ? new URL((await getImage({ src: image, format: 'jpeg', width: 1200 })).src, Astro.site) : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/tattoo.css';
+
+// Photos come from Mikey's Instagram (@mikey0220_._); each file is named after its post's shortcode.
+const files = import.meta.glob<ImageMetadata>('../../assets/tattoo/*.jpg', { eager: true, import: 'default' });
+const img = (id: string) => files[`../../assets/tattoo/${id}.jpg`]!;
+const ig = 'https://www.instagram.com/mikey0220_._/';
+const post = (id: string, reel = false) => `${ig}${reel ? 'reel' : 'p'}/${id}/`;
+
+const reels = new Set([
+  'DQoGrm_k4A9',
+  'DOY8PVoE7bJ',
+  'DNYI0ffSOgP',
+  'DNP3LLEy-W1',
+  'DM4iQeAyAkX',
+  'DMvPu_7SF2R',
+  'DMcZrEsSJpt',
+  'DOF2jfyiRif',
+  'DOBhApyE4yv',
+  'DYwfZhHsti5',
+  'DS7b7E9k8Xv',
+  'DOP_jiBCYXC',
+]);
+const work = [
+  'DeJgq8OsyNs',
+  'DdskOZ4M5vK',
+  'DdVble1MaJ3',
+  'DctDDxIs-tH',
+  'DcPeB86M9Bw',
+  'DbAYnJxMUq7',
+  'Da6sIcEsMf1',
+  'DaXB5RLMqEF',
+  'DZ3siRTsEyg',
+  'DZrE6DGs600',
+  'DXrJna8EfTT',
+  'DXrJI2Vj9vW',
+  'DXitq6BDvAn',
+  'DXirNn9lN4V',
+  'DXhiDQ-D550',
+  'DXgbp_lDUXA',
+  'DXgFPV3FEqL',
+  'DXemDrfDwqJ',
+  'DXdpHqnDnLy',
+  'DXawGQCj6lY',
+  'DXVeHA3jy1d',
+  'DXMPYCVlUxn',
+  'DXIx0UKj6vV',
+  'DXGNLT6j_fO',
+  'DVtjBcNE5Q-',
+  'DUVn-VWE5vQ',
+  'DUGU4NxD88O',
+  'DSWa3R9gRT2',
+  'DQoGrm_k4A9',
+  'DPy0CTHEx8V',
+  'DPwlOFyk-1l',
+  'DPdWWXhDzrC',
+  'DOv2x68E7JT',
+  'DOY8PVoE7bJ',
+  'DOSytDhkz4g',
+  'DOQdkiFE_L8',
+  'DOQcwHvj1xW',
+  'DOELGbZkzZW',
+  'DN5pEUEE16D',
+  'DNsxmXz5ksL',
+  'DNdTWqkSw8e',
+  'DNYI0ffSOgP',
+  'DNP3LLEy-W1',
+  'DM4iQeAyAkX',
+  'DMvPu_7SF2R',
+  'DMsV_meyb_x',
+  'DMnId2Fyuny',
+  'DMnFwedS7JJ',
+  'DMnFgMtSmMX',
+];
+const studio = ['DOF2jfyiRif', 'DYwfZhHsti5', 'DOBhApyE4yv', 'DS7b7E9k8Xv', 'DOP_jiBCYXC'];
+const hero = 'DMcZrEsSJpt';
+const portrait = 'DeTsbuFD8ec';
+---
+
+<BaseLayout
+  title="Mikey — Mini Tattoo"
+  description="Hình xăm mini, fine line và màu nước của Mikey. Xem tác phẩm và đặt lịch qua Instagram."
+  image={img(hero)}
+  themeColor="#0d0c0b"
+  bodyClass="tattoo"
+  lang="vi"
+>
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Tiệm xăm &amp; bấm khuyên</p>
+      <h1>
+        Mikey<em>mini tattoo</em>
+      </h1>
+      <p class="lede">
+        Hình xăm nhỏ, nét mảnh, có hồn. Mỗi thiết kế được vẽ riêng cho bạn, từ dòng chữ viết tay đến một chú mèo đeo
+        kính.
+      </p>
+      <div class="cta">
+        <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
+          Đặt lịch
+        </a>
+        <a class="link" href="#work">
+          Xem tác phẩm ↓
+        </a>
+      </div>
+    </div>
+    <Image
+      class="hero-img"
+      src={img(hero)}
+      alt="Mikey đang xăm cho khách tại tiệm"
+      widths={[480, 900]}
+      sizes="(max-width: 760px) 100vw, 42vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </header>
+
+  <main>
+    <section id="work" aria-labelledby="work-title">
+      <div class="head">
+        <h2 id="work-title">Tác phẩm</h2>
+        <p>{work.length} hình · chạm để xem trên Instagram</p>
+      </div>
+      <ul class="grid">
+        {work.map((id) => (
+          <li>
+            <a href={post(id, reels.has(id))} target="_blank" rel="noopener">
+              <Image
+                src={img(id)}
+                alt={reels.has(id) ? 'Video hình xăm của Mikey' : 'Hình xăm của Mikey'}
+                widths={[360, 720]}
+                sizes="(max-width: 560px) 50vw, (max-width: 1000px) 33vw, 25vw"
+              />
+              {reels.has(id) && <span class="tag">Reel</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <Image
+        class="about-img"
+        src={img(portrait)}
+        alt="Chân dung Mikey"
+        widths={[400, 800]}
+        sizes="(max-width: 760px) 100vw, 36vw"
+      />
+      <div>
+        <h2 id="about-title">Call me Mikey 🐰</h2>
+        <p>
+          Mình làm chủ{' '}
+          <a href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
+            @mikeyminitattoo
+          </a>
+          , tiệm xăm và bấm khuyên ở Quận 7 – Nhà Bè, TP.HCM. Mình thích những hình nhỏ: fine line, chữ viết tay, màu
+          nước, và cả những con vật dễ thương có chút "láo".
+        </p>
+        <p>Nhắn tin để đặt lịch, gửi ý tưởng hoặc hỏi giá qua Instagram.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="studio-title">
+      <div class="head">
+        <h2 id="studio-title">Ở tiệm</h2>
+      </div>
+      <ul class="strip">
+        {studio.map((id) => (
+          <li>
+            <a href={post(id, true)} target="_blank" rel="noopener">
+              <Image
+                src={img(id)}
+                alt="Một ngày làm việc ở tiệm"
+                widths={[320, 640]}
+                sizes="(max-width: 760px) 60vw, 20vw"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <h2>Có ý tưởng rồi?</h2>
+    <div class="cta">
+      <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
+        Nhắn @mikeyminitattoo
+      </a>
+      <a class="link" href={ig} target="_blank" rel="noopener">
+        @mikey0220_._
+      </a>
+    </div>
+  </footer>
+</BaseLayout>

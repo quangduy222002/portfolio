@@ -45,6 +45,15 @@ for (const p of pages3d) {
   });
 }
 
+test('tattoo portfolio shows the work grid without errors', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('tattoo/');
+  await expect(page.locator('h1')).toContainText('Mikey');
+  await expect(page.locator('#work .grid img')).toHaveCount(49);
+  await expectNoHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test('portfolio links to every live demo', async ({ page }) => {
   await page.goto('');
   for (const href of ['watch/', 'chair/', 'box/', 'assembly/', 'room/', 'studio/', 'store/']) {
