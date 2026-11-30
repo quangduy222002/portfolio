@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796010081.927855,
-    "seen": 1796010137.510701,
-    "ast_hash": "d4e407df181c6ceac98e98925c86de4b",
+    "mtime": 1796010495.9260008,
+    "seen": 1796010921.064509,
+    "ast_hash": "6835577ec4155f2d10555b30088e5686",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -828,15 +828,57 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tattoo/index.astro": {
-    "mtime": 1796010083.1086612,
-    "seen": 1796010137.506453,
-    "ast_hash": "30e216c6525217d88c93ee1779ae807d",
+    "mtime": 1796010806.6415117,
+    "seen": 1796010921.064445,
+    "ast_hash": "d2e6c230a2ae33bea562a90661f3cf6e",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/tattoo/ring.ts": {
     "mtime": 1796010039.085902,
     "seen": 1796010137.510664,
     "ast_hash": "5ce8bafdefa92083051da36dc31c7877",
+    "semantic_hash": ""
+  },
+  "apps/web/src/assets/tattoo-design/tip.json": {
+    "mtime": 1796010896.0970864,
+    "seen": 1796010921.0644312,
+    "ast_hash": "d1c05e1f851e6e32f6f682fb402706ae",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/tattoo/Bleed.astro": {
+    "mtime": 1796010624.6810129,
+    "seen": 1796010921.064435,
+    "ast_hash": "2a5ff6b210d45ea7101c8730c3d8ad84",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/bleed.ts": {
+    "mtime": 1796010436.7588754,
+    "seen": 1796010921.064485,
+    "ast_hash": "59bfb94227b1e9f80529f928c9c5a8d0",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/hero.ts": {
+    "mtime": 1796010525.171627,
+    "seen": 1796010921.064485,
+    "ast_hash": "b0b0c4f46cd5941b21c662f04d02ef68",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/ink.ts": {
+    "mtime": 1796010834.640438,
+    "seen": 1796010921.0644858,
+    "ast_hash": "8cb12fab87e46b58014f1b2c2e77e5a9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/tattoo/machine.ts": {
+    "mtime": 1796010624.6388743,
+    "seen": 1796010921.064487,
+    "ast_hash": "34d9786409a02b5f99b6d11395eef1b3",
+    "semantic_hash": ""
+  },
+  "scripts/tattoo-design.mjs": {
+    "mtime": 1796010895.7298694,
+    "seen": 1796010921.064509,
+    "ast_hash": "b1b28f80a579b44f4e9db78fb0bd2f74",
     "semantic_hash": ""
   },
   "package-lock.json": {

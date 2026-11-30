@@ -5,11 +5,12 @@ body.tattoo {
   --muted: #a59d92;
   --line: #2a2724;
   --accent: #e2554a;
+  --paper: #efe9df;
+  --paper-ink: #151311;
   background: var(--bg);
   color: var(--ink);
 }
 
-.tattoo h1,
 .tattoo h2 {
   font-family: var(--serif);
   font-weight: 400;
@@ -25,12 +26,152 @@ body.tattoo {
   color: var(--muted);
 }
 
+/* Hero: the name runs edge to edge; the 3D machine stands in for the "I". */
 .tattoo .hero {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: clamp(24px, 5vw, 72px);
+  padding: clamp(20px, 4vw, 48px) var(--pad) clamp(40px, 7vw, 96px);
+}
+.tattoo .mark {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: clamp(28px, 6vw, 80px) var(--pad);
+  font-family: var(--sans);
+  font-weight: 900;
+  font-size: clamp(88px, 25.5vw, 420px);
+  letter-spacing: -0.04em;
+  line-height: 0.82;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tattoo .mark-i {
+  position: relative;
+  display: inline-block;
+  width: 0.34em;
+  height: 0.9em;
+}
+.tattoo .mark-i canvas {
+  position: absolute;
+  inset: -0.15em -0.25em;
+  width: calc(100% + 0.5em);
+  height: calc(100% + 0.3em);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+.tattoo .mark-fallback {
+  display: block;
+  text-align: center;
+  transition: opacity 0.4s;
+}
+.tattoo .mark-i.ready canvas {
+  opacity: 1;
+}
+.tattoo .mark-i.ready .mark-fallback {
+  opacity: 0;
+}
+.tattoo .hero-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: clamp(24px, 5vw, 72px);
+  align-items: end;
+  margin-top: clamp(28px, 5vw, 64px);
+}
+.tattoo .tagline {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1;
+  color: var(--accent);
+  margin: 10px 0 18px;
+}
+.tattoo .lede {
+  max-width: 34ch;
+  font-size: clamp(17px, 1.6vw, 20px);
+  color: var(--muted);
+}
+.tattoo .hero-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Scroll-inked forearm: a tall section whose canvas stays pinned while the scroll draws the tattoo. */
+.tattoo .ink {
+  height: 320vh;
+  border-top: 1px solid var(--line);
+}
+.tattoo .ink-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.tattoo .ink canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s var(--ease-out);
+}
+.tattoo .ink.ready canvas {
+  opacity: 1;
+}
+.tattoo .ink-copy {
+  position: absolute;
+  top: clamp(24px, 6vh, 64px);
+  left: var(--pad);
+  pointer-events: none;
+}
+.tattoo .ink-steps {
+  list-style: none;
+  margin-top: 20px;
+  font-size: 17px;
+}
+.tattoo .ink-steps li {
+  color: var(--muted);
+  opacity: 0.45;
+  transition:
+    opacity 0.4s,
+    color 0.4s;
+}
+.tattoo .ink-steps li.on {
+  color: var(--ink);
+  opacity: 1;
+}
+.tattoo .ink-steps b {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--accent);
+  margin-right: 10px;
+}
+
+/* Ink-bleed seam (see bleed.ts); the band itself is paper, the SVG paints the ink. */
+.tattoo .bleed {
+  height: clamp(110px, 16vw, 230px);
+  background: var(--paper);
+  margin-bottom: -1px;
+}
+.tattoo .bleed svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--bg);
+  overflow: visible;
+}
+.tattoo .bleed.up svg {
+  transform: scaleY(-1);
+}
+.tattoo main .paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-top: 0;
+}
+.tattoo .paper .head p {
+  color: #6f675d;
+}
+.tattoo .paper .grid a {
+  background: #ddd5c9;
 }
 
 /* 3D ring of works: fades in once the scene has compiled; hidden without WebGL. */
@@ -62,26 +203,6 @@ body.tattoo {
   text-transform: uppercase;
   color: var(--muted);
   pointer-events: none;
-}
-.tattoo h1 {
-  font-size: clamp(64px, 13vw, 180px);
-  margin: 12px 0 20px;
-}
-.tattoo h1 em {
-  display: block;
-  font-size: 0.42em;
-  color: var(--accent);
-}
-.tattoo .lede {
-  max-width: 34ch;
-  font-size: clamp(17px, 1.6vw, 20px);
-  color: var(--muted);
-}
-.tattoo .hero-img {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 4px;
 }
 
 .tattoo .cta {
@@ -216,7 +337,7 @@ body.tattoo {
 }
 
 @media (max-width: 760px) {
-  .tattoo .hero,
+  .tattoo .hero-row,
   .tattoo .about {
     grid-template-columns: 1fr;
   }
@@ -240,4 +361,16 @@ body.tattoo {
   .tattoo .strip img {
     transition: none;
   }
+}
+.tattoo .ink-source {
+  display: inline-block;
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  pointer-events: auto;
+}
+.tattoo .ink-source:hover {
+  color: var(--ink);
 }

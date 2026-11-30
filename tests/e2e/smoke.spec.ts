@@ -48,9 +48,10 @@ for (const p of pages3d) {
 test('tattoo portfolio shows the work grid without errors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('tattoo/');
-  await expect(page.locator('h1')).toContainText('Mikey');
+  await expect(page.locator('h1')).toHaveAttribute('aria-label', 'Mikey');
   await expect(page.locator('#work .grid img')).toHaveCount(49);
-  await expect(page.locator('#stage.ready')).toBeAttached({ timeout: 60_000 });
+  for (const ready of ['#markI.ready', '#ink.ready', '#stage.ready'])
+    await expect(page.locator(ready)).toBeAttached({ timeout: 60_000 });
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

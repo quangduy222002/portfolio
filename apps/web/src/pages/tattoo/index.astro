@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Bleed from '../../components/tattoo/Bleed.astro';
 import '../../styles/tattoo.css';
 
 // Photos come from Mikey's Instagram (@mikey0220_._); each file is named after its post's shortcode.
@@ -99,33 +100,41 @@ const ringCards = await Promise.all(
   lang="vi"
 >
   <header class="hero">
-    <div class="hero-text">
-      <p class="eyebrow">Tiệm xăm &amp; bấm khuyên</p>
-      <h1>
-        Mikey<em>mini tattoo</em>
-      </h1>
-      <p class="lede">
-        Hình xăm nhỏ, nét mảnh, có hồn. Mỗi thiết kế được vẽ riêng cho bạn, từ dòng chữ viết tay đến một chú mèo đeo
-        kính.
-      </p>
-      <div class="cta">
-        <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
-          Đặt lịch
-        </a>
-        <a class="link" href="#work">
-          Xem tác phẩm ↓
-        </a>
+    <h1 class="mark" aria-label="Mikey">
+      <span aria-hidden="true">M</span>
+      <span id="markI" class="mark-i" aria-hidden="true">
+        <span class="mark-fallback">I</span>
+        <canvas></canvas>
+      </span>
+      <span aria-hidden="true">KEY</span>
+    </h1>
+    <div class="hero-row">
+      <div class="hero-text">
+        <p class="eyebrow">Tiệm xăm &amp; bấm khuyên · Quận 7 – Nhà Bè</p>
+        <p class="tagline">mini tattoo</p>
+        <p class="lede">
+          Hình xăm nhỏ, nét mảnh, có hồn. Mỗi thiết kế được vẽ riêng cho bạn, từ dòng chữ viết tay đến một chú mèo đeo
+          kính.
+        </p>
+        <div class="cta">
+          <a class="btn" href="https://www.instagram.com/mikeyminitattoo/" target="_blank" rel="noopener">
+            Đặt lịch
+          </a>
+          <a class="link" href="#work">
+            Xem tác phẩm ↓
+          </a>
+        </div>
       </div>
+      <Image
+        class="hero-img"
+        src={img(hero)}
+        alt="Mikey đang xăm cho khách tại tiệm"
+        widths={[480, 900]}
+        sizes="(max-width: 760px) 100vw, 34vw"
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
-    <Image
-      class="hero-img"
-      src={img(hero)}
-      alt="Mikey đang xăm cho khách tại tiệm"
-      widths={[480, 900]}
-      sizes="(max-width: 760px) 100vw, 42vw"
-      loading="eager"
-      fetchpriority="high"
-    />
   </header>
 
   <div id="stage" class="stage" data-cards={JSON.stringify(ringCards)}>
@@ -135,8 +144,33 @@ const ringCards = await Promise.all(
     </p>
   </div>
 
+  <section id="ink" class="ink" aria-labelledby="ink-title">
+    <div class="ink-pin">
+      <canvas aria-hidden="true"></canvas>
+      <div class="ink-copy">
+        <p class="eyebrow">Cuộn để xăm</p>
+        <h2 id="ink-title">Từng nét một</h2>
+        <ol class="ink-steps">
+          <li data-step class="on">
+            <b>01</b> Ly rượu
+          </li>
+          <li data-step>
+            <b>02</b> Đầu mèo và cặp kính
+          </li>
+          <li data-step>
+            <b>03</b> Tai, tay, hoàn thiện
+          </li>
+        </ol>
+        <a class="ink-source" href={post('DdskOZ4M5vK')} target="_blank" rel="noopener">
+          Nét lấy từ hình xăm thật của Mikey ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Bleed id="bleed-down" />
   <main>
-    <section id="work" aria-labelledby="work-title">
+    <section id="work" class="paper" aria-labelledby="work-title">
       <div class="head">
         <h2 id="work-title">Tác phẩm</h2>
         <p>{work.length} hình · chạm để xem trên Instagram</p>
@@ -157,6 +191,7 @@ const ringCards = await Promise.all(
         ))}
       </ul>
     </section>
+    <Bleed id="bleed-up" up />
 
     <section class="about" aria-labelledby="about-title">
       <Image
@@ -215,15 +250,24 @@ const ringCards = await Promise.all(
 
   <script>
     import { hasWebGL } from '@meridian/three-core/support';
+    import { initBleeds } from '../../scripts/tattoo/bleed';
 
-    // The photos are the first paint; the 3D ring (shared three.js chunk) loads once the browser is idle.
+    initBleeds();
+    // The text and photos are the first paint; the 3D scenes (shared three.js chunk) load once the browser is idle.
+    const markI = document.getElementById('markI')!;
     const stage = document.getElementById('stage')!;
+    const ink = document.getElementById('ink')!;
     if (hasWebGL()) {
-      const boot = () => import('../../scripts/tattoo/ring').then((m) => m.startRing(stage));
+      const boot = () => {
+        void import('../../scripts/tattoo/hero').then((m) => m.startHeroMachine(markI));
+        void import('../../scripts/tattoo/ink').then((m) => m.startInk(ink));
+        void import('../../scripts/tattoo/ring').then((m) => m.startRing(stage));
+      };
       if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1200 });
       else setTimeout(boot, 200);
     } else {
       stage.hidden = true;
+      ink.hidden = true;
     }
   </script>
 </BaseLayout>
