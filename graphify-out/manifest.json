@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "apps/web/package.json": {
-    "mtime": 1794879915.7693255,
-    "seen": 1794883115.7219572,
-    "ast_hash": "eb2788aaaeeee76d7ac69505bca493ac",
+    "mtime": 1796019402.6262083,
+    "seen": 1796019486.603271,
+    "ast_hash": "68bfced31357b8f7d48e522811807d35",
     "semantic_hash": ""
   },
   "apps/web/src/components/home/ProjectChapter.astro": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796015014.1276684,
-    "seen": 1796015393.954195,
-    "ast_hash": "69f9c2e318e7f7a737b40ebdd240d4a0",
+    "mtime": 1796019346.5164778,
+    "seen": 1796019486.603347,
+    "ast_hash": "747d454b41431a8f4cf12e23fb7a327f",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -828,51 +828,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tattoo/index.astro": {
-    "mtime": 1796013677.8134456,
-    "seen": 1796013738.322757,
-    "ast_hash": "5556b0a8c1a928bd95474e285f1b6f7c",
-    "semantic_hash": ""
-  },
-  "apps/web/src/components/tattoo/Bleed.astro": {
-    "mtime": 1796010624.6810129,
-    "seen": 1796010921.064435,
-    "ast_hash": "2a5ff6b210d45ea7101c8730c3d8ad84",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/bleed.ts": {
-    "mtime": 1796010436.7588754,
-    "seen": 1796010921.064485,
-    "ast_hash": "59bfb94227b1e9f80529f928c9c5a8d0",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/hero.ts": {
-    "mtime": 1796010525.171627,
-    "seen": 1796010921.064485,
-    "ast_hash": "b0b0c4f46cd5941b21c662f04d02ef68",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/machine.ts": {
-    "mtime": 1796010624.6388743,
-    "seen": 1796010921.064487,
-    "ast_hash": "34d9786409a02b5f99b6d11395eef1b3",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/motion.ts": {
-    "mtime": 1796013677.8136067,
-    "seen": 1796013738.3228009,
-    "ast_hash": "101768ae21312469002de1961c1a13cf",
-    "semantic_hash": ""
-  },
-  "apps/web/src/scripts/tattoo/wall.ts": {
-    "mtime": 1796013604.6489275,
-    "seen": 1796013738.3228018,
-    "ast_hash": "6edc297f8f96d25864c71617b136b57f",
+    "mtime": 1796019440.5324006,
+    "seen": 1796019486.603284,
+    "ast_hash": "f66a09fa5733dee6936187fa7b19423a",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1794879915.7948635,
-    "seen": 1794883115.7220201,
-    "ast_hash": "e3cb5bb643d403c77341d5f938fccd88",
+    "mtime": 1796019402.7083592,
+    "seen": 1796019486.6033669,
+    "ast_hash": "c00758b767d4e72b415c553a7165af95",
     "semantic_hash": ""
   }
 }
