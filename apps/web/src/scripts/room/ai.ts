@@ -322,6 +322,61 @@ export interface AiQuestion {
   options?: string[];
 }
 
+/** Claude's room plan for an open shell: partitions and doors to add, and what each resulting room is. */
+export interface HomeLayout {
+  walls: { from: Vec2; to: Vec2 }[];
+  doors: { at: Vec2; width?: number }[];
+  rooms: { at: Vec2; name: string }[];
+  summary: string;
+}
+
+const isPoint = (v: unknown): v is Vec2 =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+
+/**
+ * Divides the home's open space into rooms for the client's brief ("two bedrooms for a family of three"): the
+ * partitions and doors to add and the name of each room. Throws an Error whose message is safe to show.
+ */
+export async function planHome(brain: Brain, request: string, p: Plan, rooms: Room[]): Promise<HomeLayout> {
+  const shell = rooms
+    .map((r) => `Space "${roomName(p, r)}" (${r.area.toFixed(1)} m²):\n${describeRoom(p, r)}`)
+    .join('\n\n');
+  const out = await askJson<HomeLayout>(
+    brain,
+    `You are a senior residential architect planning the interior of a home inside its existing walls, for a paying client.
+
+The plan: coordinates are metres; x grows to the right, z grows downwards. Walls are given as centrelines. These are the spaces the existing walls enclose today (large ones are open shells to divide; small ones such as a bathroom or a balcony usually stay as they are):
+
+${shell}
+
+How you work:
+1. Read where the entrance is (a door on an outside wall), where daylight comes from (windows, glass doors) and which spaces are wet or outside.
+2. Zone the home: the living, kitchen and dining area near the entrance and the best light; bedrooms on a window and away from the entrance; a bathroom reachable from the hall, not only through a bedroom (an en-suite may add to that).
+3. Draw the partitions, then a door into every new room, so every room can be reached from the entrance.
+
+Rules:
+- Partitions are straight and, wherever possible, parallel to the existing walls. Each end lands exactly on an existing wall centreline or on the end or side of another partition you add; partitions never cross each other or any wall.
+- Never put a partition across a window, a glass door or an existing door, and keep 0.3 m clear of their edges.
+- A bedroom has at least 9 m², is at least 2.7 m in both directions and has a window; a master bedroom about 12 m² or more; a hall or corridor is at least 1.0 m wide.
+- Doors go on the partitions (or on existing walls between spaces), 0.8 m wide (0.7 m for a bathroom), at least 0.15 m from a corner, never where the swing hits another door.
+- Use few partitions: a good plan for a small flat needs only a handful.
+- Every resulting enclosed space gets a name, given by a point well inside it: Living & kitchen, Kitchen, Living, Dining, Bedroom, Master bedroom, Kids' bedroom, Study, Bathroom, WC, Hall, Storage, Balcony, Laundry.`,
+    `The client's brief: ${request}
+
+Reply with only a JSON object: {"walls": [{"from": [x, z], "to": [x, z]}], "doors": [{"at": [x, z], "width": number}], "rooms": [{"at": [x, z], "name": string}], "summary": string}. The summary: one or two sentences in the language of the brief, explaining the zoning to the client.`,
+  );
+  const walls = (out?.walls ?? []).filter((w) => isPoint(w?.from) && isPoint(w?.to));
+  const names = (out?.rooms ?? []).filter((r) => isPoint(r?.at) && typeof r.name === 'string' && r.name.trim());
+  if (!walls.length && !names.length)
+    throw new Error('The model returned no room plan. Try describing the home again.');
+  return {
+    walls,
+    doors: (out.doors ?? []).filter((d) => isPoint(d?.at)),
+    rooms: names.map((r) => ({ at: r.at, name: r.name.trim().slice(0, 40) })),
+    summary: typeof out.summary === 'string' ? out.summary : '',
+  };
+}
+
 /**
  * Designs one object from a description ("a spiral staircase 1.6 m across", "a grand piano"). Claude may first ask
  * one question when guessing would likely be wrong; `answers` carries what the client said so far.

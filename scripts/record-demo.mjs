@@ -1,6 +1,6 @@
-// Records a ~75 s client demo of /studio/ (Floorwise) as docs/demo/floorwise-demo.mp4 (1920×1080).
+// Records a client demo of /studio/ (Floorwise) as docs/demo/floorwise-demo.mp4 (1920×1080, with a soundtrack).
 // Usage: npm run build -w @meridian/web && node scripts/record-demo.mjs   (needs ffmpeg on PATH for the .mp4)
-// The "Furnish with AI" answer is a fixed layout served in place of the Anthropic API, so every take is the same.
+// Claude's answers are fixed ones served in place of the Anthropic API, so every take is the same.
 import { chromium } from '@playwright/test';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
@@ -10,29 +10,65 @@ const RAW = `${OUT}/raw`;
 const W = 1920;
 const H = 1080;
 const URL = 'http://localhost:4321/portfolio/studio/';
+const BRIEF =
+  'A home for a young couple: a master bedroom with a desk and wardrobe, and an open kitchen, living and dining';
 
-// The fixed "AI" layout for the open living/kitchen room of the sample flat (plan metres, see the room's walls).
-const LAYOUT = {
+// The fixed "AI" answers for the sample flat (plan metres). The partition at x 5.64 runs from the bathroom corner to the
+// facade, giving a master bedroom with the east windows and the balcony, and a kitchen-living by the entrance.
+const HOME = {
+  walls: [{ from: [5.64, 3.5], to: [5.64, 7.74] }],
+  doors: [{ at: [5.64, 4.25], width: 0.8 }],
+  rooms: [
+    { at: [3, 5.5], name: 'Living & kitchen' },
+    { at: [7.2, 3.5], name: 'Master bedroom' },
+  ],
   summary:
-    'Kitchen and dining sit by the entrance and the north windows; the living group faces a TV wall with east light from the side, leaving a clear route to the balcony.',
-  items: [
+    'The bedroom takes the quiet east side with the balcony; kitchen, dining and living share the entrance side and the north light.',
+};
+const ROOMS = {
+  'Living & kitchen': [
     { type: 'kitchen', x: 1.19, z: 5.25, rot: 270 },
-    { type: 'dining', x: 2.12, z: 2.9, rot: 0 },
-    { type: 'pendant', x: 2.12, z: 2.9, rot: 0 },
-    { type: 'tv', x: 7.3, z: 2.33, rot: 0 },
-    { type: 'sofa', x: 6.9, z: 5.0, rot: 180 },
-    { type: 'rug', x: 6.9, z: 4.25, rot: 0 },
-    { type: 'coffee', x: 6.9, z: 3.95, rot: 0 },
-    { type: 'armchair', x: 8.85, z: 3.6, rot: 90 },
-    { type: 'lamp', x: 9.1, z: 2.4, rot: 0 },
-    { type: 'plant', x: 5.95, z: 2.4, rot: 0 },
-    { type: 'bookshelfLow', x: 4.6, z: 7.46, rot: 180 },
-    { type: 'plantPalm', x: 7.55, z: 7.15, rot: 0 },
-    { type: 'shoe', x: 2.4, z: 7.46, rot: 180 },
-    { type: 'ceilingLight', x: 6.9, z: 3.9, rot: 0 },
-    { type: 'ceilingLight', x: 4.3, z: 5.8, rot: 0 },
+    { type: 'dining', x: 2.12, z: 2.75, rot: 0 },
+    { type: 'pendant', x: 2.12, z: 2.75, rot: 0 },
+    { type: 'sofa', x: 2.95, z: 5.85, rot: 270 },
+    { type: 'tv', x: 5.36, z: 5.85, rot: 90 },
+    { type: 'rug', x: 4.1, z: 5.85, rot: 90 },
+    { type: 'coffee', x: 4.1, z: 5.85, rot: 90 },
+    { type: 'lamp', x: 2.75, z: 7.35, rot: 0 },
+    { type: 'plantPalm', x: 5.1, z: 7.2, rot: 0 },
+    { type: 'shoe', x: 2.0, z: 7.46, rot: 180 },
+    { type: 'ceilingLight', x: 4.0, z: 5.85, rot: 0 },
+  ],
+  'Master bedroom': [
+    { type: 'bed', x: 7.3, z: 3.15, rot: 0 },
+    { type: 'nightstand', x: 6.15, z: 2.31, rot: 0 },
+    { type: 'nightstand', x: 8.45, z: 2.31, rot: 0 },
+    { type: 'rug', x: 7.3, z: 4.1, rot: 0 },
+    { type: 'wardrobe', x: 6.0, z: 6.4, rot: 270 },
+    { type: 'desk', x: 9.1, z: 3.95, rot: 90 },
+    { type: 'chair', x: 8.5, z: 3.95, rot: 90 },
+    { type: 'plant', x: 7.75, z: 7.3, rot: 0 },
+    { type: 'ceilingLight', x: 7.2, z: 4.6, rot: 0 },
+  ],
+  Bathroom: [
+    { type: 'shower', x: 5.14, z: 2.55, rot: 0 },
+    { type: 'toilet', x: 3.52, z: 2.45, rot: 270 },
+    { type: 'sink', x: 4.1, z: 3.21, rot: 180 },
+  ],
+  Balcony: [
+    { type: 'armchairRattan', x: 8.8, z: 5.6, rot: 90 },
+    { type: 'plant', x: 9.0, z: 7.3, rot: 0 },
   ],
 };
+// Rooms come back one after another, so the home fills up on screen.
+const ROOM_DELAY = { 'Living & kitchen': 1200, 'Master bedroom': 2200, Bathroom: 3000, Balcony: 3600 };
+
+/** Claude's (fixed) answer to one request, by what the request asks for. */
+function answer(system) {
+  if (system.includes('planning the interior of a home')) return HOME;
+  const name = /The room "([^"]+)"/.exec(system)?.[1] ?? '';
+  return { items: ROOMS[name] ?? [], summary: `${name} furnished.` };
+}
 
 // Caption bar, title card and a visible cursor, kept in the top layer (above modal dialogs) as manual popovers.
 function overlay() {
@@ -232,8 +268,10 @@ try {
   });
   const page = await ctx.newPage();
   const t0 = Date.now(); // the video starts with the page
-  const clicks = []; // seconds into the video, for the click sounds
-  await page.exposeFunction('demoClick', () => clicks.push((Date.now() - t0) / 1000));
+  const now = () => (Date.now() - t0) / 1000; // seconds into the recording
+  const clicks = []; // when to play a click sound
+  const speedups = []; // [from, to, factor]: stretches of the recording played faster
+  await page.exposeFunction('demoClick', () => clicks.push(now()));
   await page.addInitScript(overlay);
   // A stand-in key so the app calls the (stubbed) API instead of asking for one.
   await page.addInitScript(() => {
@@ -247,7 +285,9 @@ try {
       'access-control-allow-methods': 'POST, OPTIONS',
     };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    await new Promise((r) => setTimeout(r, 2500)); // let "Arranging the room…" show
+    const reply = answer(route.request().postDataJSON().system);
+    const name = /The room "([^"]+)"/.exec(route.request().postDataJSON().system)?.[1];
+    await new Promise((r) => setTimeout(r, name ? (ROOM_DELAY[name] ?? 1000) : 2500)); // let "Planning…" show
     await route.fulfill({
       status: 200,
       headers: { ...cors, 'content-type': 'application/json' },
@@ -256,7 +296,7 @@ try {
         type: 'message',
         role: 'assistant',
         model: 'claude-opus-5-5',
-        content: [{ type: 'text', text: JSON.stringify(LAYOUT) }],
+        content: [{ type: 'text', text: JSON.stringify(reply) }],
         stop_reason: 'end_turn',
         usage: { input_tokens: 1, output_tokens: 1 },
       }),
@@ -314,12 +354,14 @@ try {
   const bb = await page.locator('#sheet').boundingBox();
   const at = (x, y) => [bb.x + x * s + ox, bb.y - y * s + oy];
   await drag(at(52, 488), at(530, 85), 90);
-  await wait(2500);
-
-  // 4 · Detect
-  await tap('#detectBtn');
+  // 4 · Detect. Reading the box and detecting busy the page, so the clock starts here and the wait from a second after
+  // the box is drawn to the finished plan plays 6× faster in the video.
+  const fastFrom = now() + 1;
+  await wait(1500);
   await say('Reading the drawing…');
+  await tap('#detectBtn');
   await page.waitForSelector('#app[data-stage=workspace]', { timeout: 60_000 });
+  speedups.push([fastFrom, now() - 0.2, 6]);
   await say('Walls, doors, windows and rooms are found automatically');
   await page.locator('.toast').waitFor({ timeout: 30_000 });
   await wait(4500);
@@ -344,19 +386,22 @@ try {
   await drag([1400, 520], [1650, 500], 80);
   await wait(1500);
 
-  // 7 · Furnish with AI
-  await say('AI furnishes a room by how it is used');
+  // 7 · AI plans the rooms of the open flat, then furnishes every one
+  await say('Describe the home — AI divides the open flat into rooms');
   await tap('#aiBtn');
-  await page.locator('#aiRoom').selectOption({ index: 0 });
+  await page.locator('#aiRoom').selectOption('*home');
   await page.locator('#aiStyle').selectOption('scandinavian');
   await tap('#aiPrompt');
   await page.locator('#aiPrompt').fill('');
-  await page.keyboard.type('Open living, kitchen and dining for a young couple', { delay: 35 });
-  await wait(500);
+  await page.keyboard.type(BRIEF, { delay: 22 });
+  await wait(600);
   await tap('#aiGo');
   await page.locator('#aiDlg').waitFor({ state: 'hidden', timeout: 60_000 });
-  await page.locator('#plan').press('Escape'); // drop the room selection so its panel doesn't cover the plan
-  await wait(3500);
+  await say('Walls and doors go in, then every room is furnished');
+  await page.locator('.toast', { hasText: 'quiet east side' }).waitFor({ timeout: 60_000 }); // all rooms done
+  await wait(2000);
+  await drag([1400, 520], [1600, 540], 80);
+  await wait(2500);
 
   // 8 · Change the style of the whole home
   await say('Switch the style of the whole home in one click');
@@ -387,18 +432,18 @@ try {
   await page.keyboard.press('Escape');
   await wait(1200);
 
-  // 10 · Walk through
-  await say('Walk your client through before anything is built');
+  // 10 · Walk through (caption once the view is first-person, so it never sits over the dollhouse)
   await page.locator('#hour').fill('16');
+  await say('');
   await tap('[data-view=walk]');
   await wait(1000);
+  await say('Walk your client through before anything is built');
   // The walk starts facing a wall: turn into the living room first, then step forward.
   await drag([1400, 540], [1150, 540], 90);
   await wait(400);
   await page.keyboard.down('w');
-  await wait(2500);
+  await wait(900);
   await page.keyboard.up('w');
-  await drag([1400, 540], [1300, 540], 60);
   await wait(1500);
   await page.keyboard.press('Escape');
 
@@ -421,8 +466,21 @@ try {
   await ctx.close();
   const video = await page.video().path();
   const mp4 = `${OUT}/floorwise-demo.mp4`;
+  // Cut the recording into plain and sped-up stretches; clicks move to where their moment lands in the edit.
+  const segs = [];
+  let from = 0;
+  for (const [a, b, f] of speedups) {
+    if (a > from) segs.push([from, a, 1]);
+    segs.push([a, b, f]);
+    from = b;
+  }
+  segs.push([from, Infinity, 1]);
+  const remap = (x) => segs.reduce((out, [a, b, f]) => out + Math.max(0, Math.min(x, b) - a) / f, 0);
+  const filter = `${segs
+    .map(([a, b, f], i) => `[0:v]trim=start=${a}${b < Infinity ? `:end=${b}` : ''},setpts=(PTS-STARTPTS)/${f}[v${i}]`)
+    .join(';')};${segs.map((_, i) => `[v${i}]`).join('')}concat=n=${segs.length}:v=1:a=0[v]`;
   const wav = `${RAW}/soundtrack.wav`;
-  writeFileSync(wav, soundtrack((Date.now() - t0) / 1000 + 1, clicks));
+  writeFileSync(wav, soundtrack(remap(now()) + 1, clicks.map(remap)));
   try {
     execFileSync('ffmpeg', [
       '-y',
@@ -432,6 +490,12 @@ try {
       video,
       '-i',
       wav,
+      '-filter_complex',
+      filter,
+      '-map',
+      '[v]',
+      '-map',
+      '1:a',
       '-c:v',
       'libx264',
       '-preset',

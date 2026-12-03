@@ -359,6 +359,61 @@ export function tidy(p: Plan) {
   p.openings = p.openings.filter((o) => walls.has(o.wall));
 }
 
+/** The wall nearest to `pt` within `reach` metres (railings excluded), with where along it the point falls. */
+function nearestWall(p: Plan, pt: Vec2, reach: number) {
+  const nodes = nodeMap(p);
+  let best: { wall: Wall; t: number; d: number; L: number } | undefined;
+  for (const w of p.walls) {
+    if (w.rail) continue;
+    const [a, b] = wallEnds(p, w, nodes);
+    const c = closestOnSegment(pt, a, b);
+    if (c.d <= reach && (!best || c.d < best.d)) best = { wall: w, t: c.t, d: c.d, L: len(a, b) };
+  }
+  return best;
+}
+
+/** The node at `pt`: an existing one within 0.2 m, else a new one splitting the wall within 0.35 m, else a free one. */
+function nodeAt(p: Plan, pt: Vec2): PlanNode {
+  const near = p.nodes.find((n) => Math.hypot(n.x - pt[0], n.z - pt[1]) < 0.2);
+  if (near) return near;
+  const w = nearestWall(p, pt, 0.35);
+  if (w && w.t * w.L > 0.2 && (1 - w.t) * w.L > 0.2) return splitWall(p, w.wall, w.t);
+  if (w) return nodeMap(p).get(w.t < 0.5 ? w.wall.a : w.wall.b)!;
+  const n: PlanNode = { id: uid('n'), x: pt[0], z: pt[1] };
+  p.nodes.push(n);
+  return n;
+}
+
+/** Adds a partition wall from a to b; ends landing on a wall or a corner join it, so the rooms it divides close. */
+export function addPartition(p: Plan, a: Vec2, b: Vec2, thick = 0.1): Wall | undefined {
+  if (len(a, b) < 0.3) return undefined;
+  const na = nodeAt(p, a);
+  const nb = nodeAt(p, b);
+  if (na.id === nb.id) return undefined;
+  const dup = p.walls.find((w) => (w.a === na.id && w.b === nb.id) || (w.a === nb.id && w.b === na.id));
+  if (dup) return dup;
+  const w: Wall = { id: uid('w'), a: na.id, b: nb.id, thick };
+  p.walls.push(w);
+  return w;
+}
+
+/** Adds a door centred on the wall nearest `pt` (within 0.4 m), unless it would overlap another opening. */
+export function addDoorAt(p: Plan, pt: Vec2, width = 0.8): Opening | undefined {
+  const near = nearestWall(p, pt, 0.4);
+  if (!near) return undefined;
+  const w = Math.min(width, near.L - 0.2);
+  if (w < 0.6) return undefined;
+  const half = w / 2 / near.L;
+  const t = Math.min(1 - half - 0.05 / near.L, Math.max(half + 0.05 / near.L, near.t));
+  const clash = p.openings.some(
+    (o) => o.wall === near.wall.id && Math.abs(o.t - t) * near.L < (o.width + w) / 2 + 0.05,
+  );
+  if (clash) return undefined;
+  const o: Opening = { id: uid('o'), wall: near.wall.id, kind: 'door', t, width: w, flip: 1 };
+  p.openings.push(o);
+  return o;
+}
+
 /* ---------- Sample apartment ---------- */
 
 /** A two-room apartment with a kitchen-living space, a bedroom and a bathroom: something to explore at once. */

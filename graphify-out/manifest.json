@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1796019346.5164778,
-    "seen": 1796019486.603347,
-    "ast_hash": "747d454b41431a8f4cf12e23fb7a327f",
+    "mtime": 1796295089.401324,
+    "seen": 1796295775.382378,
+    "ast_hash": "fcf7e8418d97faa6753a29b7794b83c1",
     "semantic_hash": ""
   },
   "apps/store/README.md": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/app.ts": {
-    "mtime": 1795425281.5927835,
-    "seen": 1795426139.538445,
-    "ast_hash": "ad4a83e1e75ffe5aa1aeac1a2dfa81e9",
+    "mtime": 1796295089.3817532,
+    "seen": 1796295775.382336,
+    "ast_hash": "4c6fac91c938976f367a7a0700caa428",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/catalog.ts": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/plan.ts": {
-    "mtime": 1795425141.1079354,
-    "seen": 1795426139.538453,
-    "ast_hash": "d712a863e6120a6b58ea45aa18aeed76",
+    "mtime": 1796294843.781457,
+    "seen": 1796295775.382344,
+    "ast_hash": "af440e872baeee4121b58d56407bcde1",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/textures.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/ai.ts": {
-    "mtime": 1795414502.874758,
-    "seen": 1795415736.831142,
-    "ast_hash": "e808511b2318c18f3459fdc79468dde7",
+    "mtime": 1796295104.5410345,
+    "seen": 1796295775.382336,
+    "ast_hash": "ec66c0503f674322c39b315324002035",
     "semantic_hash": ""
   },
   "apps/web/src/components/RoomWorkspace.astro": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "scripts/record-demo.mjs": {
-    "mtime": 1796294424.3158686,
-    "seen": 1796294431.758106,
-    "ast_hash": "6f17191640dfc9a873ea28aaabf926b7",
+    "mtime": 1796295639.9239569,
+    "seen": 1796295775.382377,
+    "ast_hash": "47d77b15b4c9024fc1aac639d17e5d71",
     "semantic_hash": ""
   },
   "package-lock.json": {

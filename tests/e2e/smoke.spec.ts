@@ -494,6 +494,78 @@ test('floor plan import reads the sample PDF and builds walls from the selected 
   expect(errors).toEqual([]);
 });
 
+test('AI divides the imported flat into rooms and furnishes every one', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = watchErrors(page);
+  await page.addInitScript(() => localStorage.setItem('meridian.anthropicKey', 'sk-ant-test'));
+  // Stand-in for the Anthropic API: one partition with a door makes a bedroom; each room gets a plant at its middle.
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'POST, OPTIONS',
+    };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const system: string = route.request().postDataJSON().system;
+    let answer: unknown;
+    if (system.includes('planning the interior of a home')) {
+      answer = {
+        walls: [{ from: [5.64, 3.5], to: [5.64, 7.74] }],
+        doors: [{ at: [5.64, 4.3], width: 0.8 }],
+        rooms: [
+          { at: [3, 5.5], name: 'Living & kitchen' },
+          { at: [7.2, 3.5], name: 'Master bedroom' },
+        ],
+        summary: 'Bedroom on the east light.',
+      };
+    } else {
+      const pts = [...system.matchAll(/- from \(([-\d.]+), ([-\d.]+)\)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const x = pts.reduce((s, q) => s + q[0]!, 0) / pts.length;
+      const z = pts.reduce((s, q) => s + q[1]!, 0) / pts.length;
+      answer = { items: [{ type: 'plant', x, z, rot: 0 }], summary: 'ok' };
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { ...cors, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        id: 'msg_test',
+        type: 'message',
+        role: 'assistant',
+        model: 'claude-opus-5-5',
+        content: [{ type: 'text', text: JSON.stringify(answer) }],
+        stop_reason: 'end_turn',
+        usage: { input_tokens: 1, output_tokens: 1 },
+      }),
+    });
+  });
+  await page.goto('studio/');
+  await expect(page.locator('#viewer.ready')).toBeAttached({ timeout: 60_000 });
+  await page.locator('#sampleBtn').click();
+  await page.locator('#pages .page').first().click({ timeout: 60_000 });
+  await expect(page.locator('#stepSelect')).toBeVisible({ timeout: 60_000 });
+  await boxOnSheet(page, 52, 85, 530, 488);
+  await page.locator('#detectBtn').click();
+  await expect(page.locator('#app')).toHaveAttribute('data-stage', 'workspace', { timeout: 60_000 });
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('floorwise.plan') ?? '{}'));
+  await expect.poll(async () => (await saved()).walls?.length ?? 0).toBeGreaterThan(0);
+  const before = await saved();
+  await page.locator('#aiBtn').click();
+  await page.locator('#aiRoom').selectOption('*home');
+  await page.locator('#aiPrompt').fill('A home for a young couple with one bedroom');
+  await page.locator('#aiGo').click();
+  await expect(page.locator('#aiDlg')).toBeHidden({ timeout: 30_000 });
+  await expect.poll(async () => (await saved()).walls.length).toBe(before.walls.length + 2); // partition + split wall
+  const after = await saved();
+  expect(after.openings.length).toBe(before.openings.length + 1);
+  const names = Object.values(after.rooms as Record<string, { name?: string }>).map((r) => r.name);
+  expect(names).toEqual(expect.arrayContaining(['Living & kitchen', 'Master bedroom']));
+  // Living, bedroom, bathroom and balcony each got their plant.
+  await expect
+    .poll(async () => (await saved()).items.filter((i: { type: string }) => i.type === 'plant').length)
+    .toBe(4);
+  expect(errors).toEqual([]);
+});
+
 test('floor plan exports DXF, SVG and PNG, and reads its own DXF back', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('studio/');

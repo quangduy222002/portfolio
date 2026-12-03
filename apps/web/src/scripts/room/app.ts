@@ -42,7 +42,10 @@ import { designLighting, kelvinColor } from './lighting';
 import {
   PLINTH,
   WALL_HEIGHT,
+  addDoorAt,
+  addPartition,
   addStorey,
+  roomAt,
   ceilingOpenings,
   findRooms,
   fitIntoRooms,
@@ -84,6 +87,9 @@ const HINTS: Record<Tool, string> = {
   window: 'Click a wall to add a window.',
   place: 'Click the plan to place it — it snaps against the nearest wall. Esc cancels.',
 };
+
+/** The "Furnish with AI" room choice that has Claude divide the home into rooms first. */
+const WHOLE_HOME = '*home';
 
 /** Stairs and voids belong to the building: furnishing (by hand-off to the AI) never replaces them. */
 const structural = (type: string) => {
@@ -1028,12 +1034,12 @@ ${
     if (!rooms.length) return toast('Draw a closed room first');
     const selected = editor.sel?.kind === 'room' ? editor.sel.id : null;
     const byArea = [...rooms].sort((a, b) => b.area - a.area);
-    $('aiRoom').innerHTML = byArea
+    $('aiRoom').innerHTML = `<option value="${WHOLE_HOME}">Whole home · plan the rooms and furnish them</option>${byArea
       .map(
         (r) =>
           `<option value="${esc(r.key)}" ${r.key === (selected ?? byArea[0]!.key) ? 'selected' : ''}>${esc(roomName(plan, r))} · ${r.area.toFixed(1)} m²</option>`,
       )
-      .join('');
+      .join('')}`;
     $('aiStyle').innerHTML = `<option value="">No particular style</option>${Object.entries(STYLES)
       .map(
         ([id, st]) =>
@@ -1072,21 +1078,20 @@ ${
   $<HTMLFormElement>('aiForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const request = $<HTMLTextAreaElement>('aiPrompt').value.trim();
+    const whole = $<HTMLSelectElement>('aiRoom').value === WHOLE_HOME;
     const room = rooms.find((r) => r.key === $<HTMLSelectElement>('aiRoom').value);
     const go = $<HTMLButtonElement>('aiGo');
-    if (!request || !room || go.getAttribute('aria-disabled') === 'true') return;
+    if (!request || (!room && !whole) || go.getAttribute('aria-disabled') === 'true') return;
     if (!hostAi && !apiKey) {
       aiStatus.textContent = 'Add your Anthropic API key to use the AI.';
       return setKeyBox(true);
     }
     const replace = $<HTMLInputElement>('aiReplace').checked;
-    const inRoom = (x: number, z: number) => pointInPoly([x, z], room.poly);
-    const keep = plan.items.filter((i) => inRoom(i.x, i.z) && (!replace || structural(i.type)));
     go.setAttribute('aria-disabled', 'true');
     aiDlg.classList.add('busy');
-    aiStatus.textContent = 'Arranging the room…';
+    aiStatus.textContent = whole ? 'Planning the rooms…' : 'Arranging the room…';
     try {
-      const { furnishRoom } = await import('./ai');
+      const { furnishRoom, planHome } = await import('./ai');
       const styleId = $<HTMLSelectElement>('aiStyle').value;
       // The style is the home's: choosing one here gives the whole home its finishes, as the Style dialog does.
       if (styleId && styleId !== plan.style) {
@@ -1097,13 +1102,61 @@ ${
         }
       }
       const photo = styleId.startsWith(PHOTO_PREFIX) && refPhoto ? [refPhoto] : [];
+      const brain = hostAi ?? apiKey;
+      if (whole) {
+        // Partitions and doors first, shown at once; then every room is furnished at the same time.
+        const layout = await planHome(brain, request, plan, rooms);
+        for (const w of layout.walls) addPartition(plan, w.from, w.to);
+        for (const d of layout.doors) addDoorAt(plan, d.at, d.width ?? 0.8);
+        rooms = findRooms(plan);
+        for (const r of layout.rooms) {
+          const at = roomAt(rooms, r.at);
+          if (at) (plan.rooms[at.key] ??= {}).name = r.name;
+        }
+        const todo = rooms.filter((r) => isFloorArea(roomName(plan, r)));
+        // The rooms show at once; the dialog gets out of the way while they fill up.
+        aiDlg.close();
+        showPane('three');
+        host.commit(`Rooms planned — furnishing ${todo.length} rooms…`);
+        let done = 0;
+        const results = await Promise.allSettled(
+          todo.map(async (r) => {
+            const name = roomName(plan, r);
+            const inR = (it: Item) => pointInPoly([it.x, it.z], r.poly);
+            const keepHere = plan.items.filter((i) => inR(i) && (!replace || structural(i.type)));
+            const out = await furnishRoom(
+              brain,
+              `Furnish the ${name}. The client's brief for the whole home: ${request}`,
+              plan,
+              r,
+              keepHere,
+              styleId || undefined,
+              photo,
+            );
+            if (replace) plan.items = plan.items.filter((i) => !inR(i) || structural(i.type));
+            for (const it of out.items) plan.items.push({ id: uid('i'), ...it });
+            toast(`Furnished ${++done} of ${todo.length}: ${name}`);
+            refresh();
+          }),
+        );
+        const failed = results.filter((r) => r.status === 'rejected').length;
+        host.commit(
+          failed
+            ? `${todo.length - failed} of ${todo.length} rooms furnished — try the others again one by one`
+            : layout.summary || 'Home planned and furnished',
+        );
+        return;
+      }
+      const target = room!;
+      const inRoom = (x: number, z: number) => pointInPoly([x, z], target.poly);
+      const keep = plan.items.filter((i) => inRoom(i.x, i.z) && (!replace || structural(i.type)));
       const drawing = (await opts.drawingShot?.()) ?? undefined;
-      const out = await furnishRoom(hostAi ?? apiKey, request, plan, room, keep, styleId || undefined, photo, drawing);
+      const out = await furnishRoom(brain, request, plan, target, keep, styleId || undefined, photo, drawing);
       if (replace) plan.items = plan.items.filter((i) => !inRoom(i.x, i.z) || structural(i.type));
       for (const it of out.items) plan.items.push({ id: uid('i'), ...it });
       aiDlg.close();
-      editor.select({ kind: 'room', id: room.key });
-      host.commit(out.summary || `${roomName(plan, room)} furnished`);
+      editor.select({ kind: 'room', id: target.key });
+      host.commit(out.summary || `${roomName(plan, target)} furnished`);
       showPane('three');
     } catch (err) {
       aiStatus.textContent = err instanceof Error ? err.message : 'Something went wrong. Try again.';
