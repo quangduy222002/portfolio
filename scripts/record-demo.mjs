@@ -7,8 +7,11 @@ import { mkdirSync, rmSync, readdirSync, renameSync, writeFileSync } from 'node:
 
 const OUT = 'docs/demo';
 const RAW = `${OUT}/raw`;
-const W = 1920;
-const H = 1080;
+// --vertical records a 1080×1920 take for Instagram Stories and TikTok, with the app in its phone layout.
+const VERTICAL = process.argv.includes('--vertical');
+const [W, H] = VERTICAL ? [540, 960] : [1920, 1080]; // CSS pixels
+const SCALE = VERTICAL ? 2 : 1; // video pixels per CSS pixel
+const NAME = VERTICAL ? 'floorwise-demo-vertical' : 'floorwise-demo';
 const URL = 'http://localhost:4321/portfolio/studio/';
 const BRIEF =
   'A home for a young couple: a master bedroom with a desk and wardrobe, and an open kitchen, living and dining';
@@ -77,13 +80,16 @@ function overlay() {
     css.textContent = `
       .demo-ov{position:fixed;inset:auto;margin:0;border:0;padding:0;background:none;overflow:visible;pointer-events:none}
       #demoCap{left:50%;bottom:44px;transform:translateX(-50%);background:rgba(17,19,23,.88);color:#fff;
-        font:600 30px/1.3 Inter,system-ui,sans-serif;padding:16px 30px;border-radius:14px;white-space:nowrap;
+        font:600 min(30px,5vw)/1.3 Inter,system-ui,sans-serif;padding:.55em 1em;border-radius:14px;
+        width:max-content;max-width:88vw;text-align:center;
         transition:opacity .35s;opacity:0}
       #demoCap.on{opacity:1}
       #demoCard{inset:0;width:100vw;height:100vh;background:#111317;color:#fff;display:grid;place-content:center;
         text-align:center;font-family:Inter,system-ui,sans-serif;transition:opacity .6s}
-      #demoCard h1{font-size:88px;margin:0 0 12px;letter-spacing:-.02em}
-      #demoCard p{font-size:34px;margin:0;color:#b9c0cc}
+      #demoCard h1{font-size:min(88px,14vw);margin:0 0 12px;letter-spacing:-.02em}
+      #demoCard p{font-size:min(34px,5.4vw);margin:0 8vw;color:#b9c0cc}
+      /* Portrait: keep the caption clear of the Stories/TikTok buttons along the bottom. */
+      @media (max-aspect-ratio: 1/1){#demoCap{bottom:22vh}}
       #demoCard.off{opacity:0}
       #demoDot{left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
         background:rgba(37,99,235,.35);border:3px solid #2563eb;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .12s}
@@ -263,7 +269,8 @@ const browser = await chromium.launch({
 try {
   const ctx = await browser.newContext({
     viewport: { width: W, height: H },
-    recordVideo: { dir: RAW, size: { width: W, height: H } },
+    deviceScaleFactor: SCALE,
+    recordVideo: { dir: RAW, size: { width: W * SCALE, height: H * SCALE } },
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const page = await ctx.newPage();
@@ -309,6 +316,7 @@ try {
     await page.mouse.move(x, y, { steps });
   };
   const center = async (sel) => {
+    await page.locator(sel).first().scrollIntoViewIfNeeded(); // phone layouts scroll their side panels
     const b = await page.locator(sel).first().boundingBox();
     if (!b) throw new Error(`not visible: ${sel}`);
     return [b.x + b.width / 2, b.y + b.height / 2];
@@ -325,6 +333,16 @@ try {
     await page.mouse.down();
     await page.mouse.move(...to, { steps });
     await page.mouse.up();
+  };
+  // A point in the 3D view, as fractions of its width and height.
+  const gl = async (fx, fy) => {
+    const b = await page.locator('#gl').boundingBox();
+    return [b.x + b.width * fx, b.y + b.height * fy];
+  };
+  // Phones show one pane at a time: the plan or the 3D view.
+  const show = async (pane) => {
+    if (VERTICAL && (await page.locator(`[data-show=${pane}]`).getAttribute('aria-pressed')) !== 'true')
+      await tap(`[data-show=${pane}]`);
   };
   // Plan metres → screen, for the workspace's first fit of the sample flat at 1920×1080.
   const plan = (x, z) => [x * 90.3 - 15.4, z * 90.3 + 137.6];
@@ -366,24 +384,27 @@ try {
   await page.locator('.toast').waitFor({ timeout: 30_000 });
   await wait(4500);
 
-  // 5 · Edit like CAD: draw a partition, then undo it
-  await say('Edit it like a CAD drawing');
-  await tap('[data-tool=wall]');
-  await glide(...plan(3.6, 5.2));
-  await page.mouse.click(...plan(3.6, 5.2));
-  await glide(...plan(3.6, 7.0), 40);
-  await page.mouse.click(...plan(3.6, 7.0));
-  await page.keyboard.press('Enter');
-  await wait(1500);
-  await tap('#undoBtn');
-  await tap('[data-tool=select]');
-  await wait(800);
+  // 5 · Edit like CAD: draw a partition, then undo it (the plan's screen position is the desktop layout's)
+  if (!VERTICAL) {
+    await say('Edit it like a CAD drawing');
+    await tap('[data-tool=wall]');
+    await glide(...plan(3.6, 5.2));
+    await page.mouse.click(...plan(3.6, 5.2));
+    await glide(...plan(3.6, 7.0), 40);
+    await page.mouse.click(...plan(3.6, 7.0));
+    await page.keyboard.press('Enter');
+    await wait(1500);
+    await tap('#undoBtn');
+    await tap('[data-tool=select]');
+    await wait(800);
+  }
 
   // 6 · 3D, dollhouse, orbit the camera
   await say('Every change is live in 3D');
+  await show('three');
   await tap('[data-view=dollhouse]');
   await wait(600);
-  await drag([1400, 520], [1650, 500], 80);
+  await drag(await gl(0.5, 0.45), await gl(0.75, 0.43), 80);
   await wait(1500);
 
   // 7 · AI plans the rooms of the open flat, then furnishes every one
@@ -400,7 +421,7 @@ try {
   await say('Walls and doors go in, then every room is furnished');
   await page.locator('.toast', { hasText: 'quiet east side' }).waitFor({ timeout: 60_000 }); // all rooms done
   await wait(2000);
-  await drag([1400, 520], [1600, 540], 80);
+  await drag(await gl(0.5, 0.45), await gl(0.7, 0.47), 80);
   await wait(2500);
 
   // 8 · Change the style of the whole home
@@ -439,7 +460,7 @@ try {
   await wait(1000);
   await say('Walk your client through before anything is built');
   // The walk starts facing a wall: turn into the living room first, then step forward.
-  await drag([1400, 540], [1150, 540], 90);
+  await drag(await gl(0.5, 0.47), await gl(0.25, 0.47), 90);
   await wait(400);
   await page.keyboard.down('w');
   await wait(900);
@@ -465,7 +486,7 @@ try {
 
   await ctx.close();
   const video = await page.video().path();
-  const mp4 = `${OUT}/floorwise-demo.mp4`;
+  const mp4 = `${OUT}/${NAME}.mp4`;
   // Cut the recording into plain and sped-up stretches; clicks move to where their moment lands in the edit.
   const segs = [];
   let from = 0;
@@ -515,8 +536,8 @@ try {
     ]);
     console.log(`Saved ${mp4}`);
   } catch {
-    renameSync(video, `${OUT}/floorwise-demo.webm`);
-    console.log(`ffmpeg not found: saved ${OUT}/floorwise-demo.webm`);
+    renameSync(video, `${OUT}/${NAME}.webm`);
+    console.log(`ffmpeg not found: saved ${OUT}/${NAME}.webm`);
   }
 } finally {
   await browser.close();

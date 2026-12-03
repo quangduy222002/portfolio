@@ -1519,7 +1519,9 @@ async function setupThree(
     if (![cx, cz, r].every(Number.isFinite)) return;
     const v = (camera.fov * DEG) / 2;
     const hz = Math.atan(Math.tan(v) * camera.aspect);
-    const dist = (r * 1.05) / Math.sin(Math.min(v, hz));
+    // In a narrow (portrait) pane the near corner of the walls swings out past the plan's circle: leave more margin.
+    const margin = camera.aspect < 1 ? 1.3 : 1.05;
+    const dist = (r * margin) / Math.sin(Math.min(v, hz));
     const dir = new Vector3(0.42, 0.72, 0.56).normalize();
     controls.target.set(cx, 0.6, cz);
     camera.position.copy(controls.target).addScaledVector(dir, dist);

@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/app.ts": {
-    "mtime": 1796295089.3817532,
-    "seen": 1796295775.382336,
-    "ast_hash": "4c6fac91c938976f367a7a0700caa428",
+    "mtime": 1796297220.8617713,
+    "seen": 1796297356.257427,
+    "ast_hash": "9bc1cf233c02537b9d958223496a5825",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/room/catalog.ts": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "scripts/record-demo.mjs": {
-    "mtime": 1796295639.9239569,
-    "seen": 1796295775.382377,
-    "ast_hash": "47d77b15b4c9024fc1aac639d17e5d71",
+    "mtime": 1796297235.9850225,
+    "seen": 1796297356.257468,
+    "ast_hash": "f46b6b70615880eb846ba530583e93f8",
     "semantic_hash": ""
   },
   "package-lock.json": {
