@@ -833,6 +833,12 @@
     "ast_hash": "f66a09fa5733dee6936187fa7b19423a",
     "semantic_hash": ""
   },
+  "scripts/record-demo.mjs": {
+    "mtime": 1796294424.3158686,
+    "seen": 1796294431.758106,
+    "ast_hash": "6f17191640dfc9a873ea28aaabf926b7",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1796019402.7083592,
     "seen": 1796019486.6033669,

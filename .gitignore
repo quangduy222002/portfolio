@@ -6,3 +6,6 @@ dist/
 test-results/
 playwright-report/
 apps/web/dist-artifact/
+
+# Demo videos made by scripts/record-demo.mjs
+docs/demo/
