@@ -3,15 +3,17 @@
 // Claude's answers are fixed ones served in place of the Anthropic API, so every take is the same.
 import { chromium } from '@playwright/test';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 
 const OUT = 'docs/demo';
 const RAW = `${OUT}/raw`;
 // --vertical records a 1080×1920 take for Instagram Stories and TikTok, with the app in its phone layout.
-const VERTICAL = process.argv.includes('--vertical');
+// --short makes a ~30 s cut (import played fast, then AI planning, night lighting and the walk), for Stories.
+const SHORT = process.argv.includes('--short');
+const VERTICAL = SHORT || process.argv.includes('--vertical');
 const [W, H] = VERTICAL ? [540, 960] : [1920, 1080]; // CSS pixels
 const SCALE = VERTICAL ? 2 : 1; // video pixels per CSS pixel
-const NAME = VERTICAL ? 'floorwise-demo-vertical' : 'floorwise-demo';
+const NAME = SHORT ? 'floorwise-story' : VERTICAL ? 'floorwise-demo-vertical' : 'floorwise-demo';
 const URL = 'http://localhost:4321/portfolio/studio/';
 const BRIEF =
   'A home for a young couple: a master bedroom with a desk and wardrobe, and an open kitchen, living and dining';
@@ -89,7 +91,9 @@ function overlay() {
       #demoCard h1{font-size:min(88px,14vw);margin:0 0 12px;letter-spacing:-.02em}
       #demoCard p{font-size:min(34px,5.4vw);margin:0 8vw;color:#b9c0cc}
       /* Portrait: keep the caption clear of the Stories/TikTok buttons along the bottom. */
-      @media (max-aspect-ratio: 1/1){#demoCap{bottom:22vh}}
+      @media (max-aspect-ratio: 1/1){#demoCap{bottom:14vh}}
+      /* The app's own toasts sit where the caption is and say the same: keep them (the script waits on them) unseen. */
+      .toast{opacity:0 !important}
       #demoCard.off{opacity:0}
       #demoDot{left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
         background:rgba(37,99,235,.35);border:3px solid #2563eb;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .12s}
@@ -264,16 +268,29 @@ const server = spawn('node', ['scripts/serve-dist.mjs'], { env: { ...process.env
 const browser = await chromium.launch({
   // New headless mode: no window to squeeze onto the screen, and WebGL runs on the real GPU.
   channel: 'chromium',
-  args: ['--ignore-gpu-blocklist', '--use-angle=metal'],
+  // The forced scale makes the screencast deliver device pixels (1080×1920 for the phone takes).
+  args: ['--ignore-gpu-blocklist', '--use-angle=metal', ...(SCALE > 1 ? [`--force-device-scale-factor=${SCALE}`] : [])],
 });
 try {
   const ctx = await browser.newContext({
     viewport: { width: W, height: H },
     deviceScaleFactor: SCALE,
-    recordVideo: { dir: RAW, size: { width: W * SCALE, height: H * SCALE } },
+    // Playwright's recorder films CSS pixels only, so a 2× phone take is filmed with Chrome's screencast instead.
+    ...(SCALE === 1 ? { recordVideo: { dir: RAW, size: { width: W, height: H } } } : {}),
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const page = await ctx.newPage();
+  const frames = []; // screencast frames: [file, seconds since epoch]
+  if (SCALE > 1) {
+    const cdp = await ctx.newCDPSession(page);
+    cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+      const file = `${RAW}/f${String(frames.length).padStart(6, '0')}.jpg`;
+      writeFileSync(file, Buffer.from(data, 'base64'));
+      frames.push([file, metadata.timestamp]);
+      cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+    });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * SCALE, maxHeight: H * SCALE });
+  }
   const t0 = Date.now(); // the video starts with the page
   const now = () => (Date.now() - t0) / 1000; // seconds into the recording
   const clicks = []; // when to play a click sound
@@ -350,16 +367,17 @@ try {
   // 1 · Title card while the page loads
   await page.goto(URL);
   await page.locator('#viewer.ready').waitFor({ state: 'attached', timeout: 60_000 });
-  await wait(2500);
+  await wait(SHORT ? 1800 : 2500);
   await page.evaluate(() => window.demo.card());
   await glide(W / 2, H / 2 + 120, 5);
-  await say('Start from the architect’s PDF or DXF drawing');
+  const introFrom = now() + 0.8; // the short cut plays the whole import 8× faster
+  await say(SHORT ? 'From the architect’s PDF to a 3D home' : 'Start from the architect’s PDF or DXF drawing');
   await wait(1500);
 
   // 2 · Sample PDF, pick the floor-plan sheet
   await tap('#sampleBtn');
   await page.locator('#pages .page').first().waitFor({ timeout: 60_000 });
-  await say('Every sheet in the set is read');
+  if (!SHORT) await say('Every sheet in the set is read');
   await wait(2000);
   await tap('#pages .page');
   await page.locator('#stepSelect').waitFor({ timeout: 60_000 });
@@ -367,7 +385,7 @@ try {
   await wait(800);
 
   // 3 · Box the flat on the sheet
-  await say('Box the flat — scale and real dimensions come from the drawing');
+  if (!SHORT) await say('Box the flat — scale and real dimensions come from the drawing');
   const [s, ox, oy] = (await page.locator('#sheet').getAttribute('data-view')).split(' ').map(Number);
   const bb = await page.locator('#sheet').boundingBox();
   const at = (x, y) => [bb.x + x * s + ox, bb.y - y * s + oy];
@@ -376,13 +394,13 @@ try {
   // the box is drawn to the finished plan plays 6× faster in the video.
   const fastFrom = now() + 1;
   await wait(1500);
-  await say('Reading the drawing…');
+  if (!SHORT) await say('Reading the drawing…');
   await tap('#detectBtn');
   await page.waitForSelector('#app[data-stage=workspace]', { timeout: 60_000 });
-  speedups.push([fastFrom, now() - 0.2, 6]);
+  speedups.push(SHORT ? [introFrom, now(), 8] : [fastFrom, now() - 0.2, 6]);
   await say('Walls, doors, windows and rooms are found automatically');
   await page.locator('.toast').waitFor({ timeout: 30_000 });
-  await wait(4500);
+  await wait(SHORT ? 1200 : 4500);
 
   // 5 · Edit like CAD: draw a partition, then undo it (the plan's screen position is the desktop layout's)
   if (!VERTICAL) {
@@ -400,43 +418,50 @@ try {
   }
 
   // 6 · 3D, dollhouse, orbit the camera
-  await say('Every change is live in 3D');
+  if (!SHORT) await say('Every change is live in 3D');
   await show('three');
   await tap('[data-view=dollhouse]');
   await wait(600);
-  await drag(await gl(0.5, 0.45), await gl(0.75, 0.43), 80);
-  await wait(1500);
+  if (!SHORT) {
+    await drag(await gl(0.5, 0.45), await gl(0.75, 0.43), 80);
+    await wait(1500);
+  }
 
   // 7 · AI plans the rooms of the open flat, then furnishes every one
   await say('Describe the home — AI divides the open flat into rooms');
+  const aiFrom = now() + 0.8; // the short cut plays typing and furnishing 2× faster
   await tap('#aiBtn');
   await page.locator('#aiRoom').selectOption('*home');
   await page.locator('#aiStyle').selectOption('scandinavian');
   await tap('#aiPrompt');
   await page.locator('#aiPrompt').fill('');
-  await page.keyboard.type(BRIEF, { delay: 22 });
+  await page.keyboard.type(BRIEF, { delay: SHORT ? 12 : 22 });
   await wait(600);
   await tap('#aiGo');
   await page.locator('#aiDlg').waitFor({ state: 'hidden', timeout: 60_000 });
   await say('Walls and doors go in, then every room is furnished');
   await page.locator('.toast', { hasText: 'quiet east side' }).waitFor({ timeout: 60_000 }); // all rooms done
-  await wait(2000);
+  await wait(SHORT ? 1000 : 2000);
   await drag(await gl(0.5, 0.45), await gl(0.7, 0.47), 80);
-  await wait(2500);
+  await wait(SHORT ? 1500 : 2500);
+  if (SHORT) speedups.push([aiFrom, now() - 1, 2]);
 
   // 8 · Change the style of the whole home
-  await say('Switch the style of the whole home in one click');
-  await tap('#styleBtn');
-  await wait(800);
-  await tap('[data-style=japandi]'); // picking a style closes the dialog
-  await wait(2200);
-  await tap('#styleBtn');
-  await wait(800);
-  await tap('[data-style=indochine]');
-  await wait(2200);
+  if (!SHORT) {
+    await say('Switch the style of the whole home in one click');
+    await tap('#styleBtn');
+    await wait(800);
+    await tap('[data-style=japandi]'); // picking a style closes the dialog
+    await wait(2200);
+    await tap('#styleBtn');
+    await wait(800);
+    await tap('[data-style=indochine]');
+    await wait(2200);
+  }
 
   // 9 · Lighting: plan the fittings, then dusk and warm light
   await say('See it at night — lighting is planned for you');
+  const nightFrom = now() + 1;
   await tap('#lightBtn');
   await wait(700);
   await tap('#lightsAuto');
@@ -447,11 +472,14 @@ try {
     await wait(110);
   }
   await wait(1200);
-  await tap('#lightBtn');
-  await tap('[data-kelvin="2700"]');
-  await wait(1200);
-  await page.keyboard.press('Escape');
-  await wait(1200);
+  if (SHORT) speedups.push([nightFrom, now() - 0.8, 1.6]);
+  if (!SHORT) {
+    await tap('#lightBtn');
+    await tap('[data-kelvin="2700"]');
+    await wait(1200);
+    await page.keyboard.press('Escape');
+    await wait(1200);
+  }
 
   // 10 · Walk through (caption once the view is first-person, so it never sits over the dollhouse)
   await page.locator('#hour').fill('16');
@@ -460,32 +488,52 @@ try {
   await wait(1000);
   await say('Walk your client through before anything is built');
   // The walk starts facing a wall: turn into the living room first, then step forward.
-  await drag(await gl(0.5, 0.47), await gl(0.25, 0.47), 90);
+  // Turning depends on how far the mouse moves, not on the pane's width: the same 260 px on every layout.
+  const [cx, cy] = await gl(0.5, 0.47);
+  await drag([cx + 130, cy], [cx - 130, cy], 90);
   await wait(400);
   await page.keyboard.down('w');
   await wait(900);
   await page.keyboard.up('w');
   await wait(1500);
+  await say(''); // leaving the walk returns to the dollhouse: don't let the walk caption sit over it
+  await wait(300);
   await page.keyboard.press('Escape');
 
   // 11 · Export & share
-  await say('Export DXF for AutoCAD, SVG or PNG — or share a link');
-  await tap('[data-view=dollhouse]');
-  await tap('#exportBtn');
-  await wait(1500);
-  await tap('[data-export=dxf]');
-  await wait(1500);
-  await page.keyboard.press('Escape');
-  await tap('#shareBtn');
-  await wait(2000);
+  if (!SHORT) {
+    await say('Export DXF for AutoCAD, SVG or PNG — or share a link');
+    await tap('[data-view=dollhouse]');
+    await tap('#exportBtn');
+    await wait(1500);
+    await tap('[data-export=dxf]');
+    await wait(1500);
+    await page.keyboard.press('Escape');
+    await tap('#shareBtn');
+    await wait(2000);
+  }
 
   // 12 · End card
   await say('');
   await page.evaluate(() => window.demo.card('Floorwise', 'Import · Detect · Furnish · Walk through · Export'));
-  await wait(3500);
+  await wait(SHORT ? 2500 : 3500);
+  const end = now(); // closing the page adds blank frames: the edit stops here
 
   await ctx.close();
-  const video = await page.video().path();
+  // The video input: Playwright's file, or the screencast frames, each shown until the next one arrives.
+  let input = [];
+  if (SCALE === 1) input = ['-i', await page.video().path()];
+  else {
+    const list = `${RAW}/frames.txt`;
+    const start = t0 / 1000;
+    const lines = frames.map(([file, t], i) => {
+      const from = i ? t : start; // the first frame also covers the moments before it
+      const to = frames[i + 1]?.[1] ?? start + end;
+      return `file '${file.slice(RAW.length + 1)}'\nduration ${Math.max(0.001, to - from).toFixed(4)}`;
+    });
+    writeFileSync(list, `${lines.join('\n')}\nfile '${frames.at(-1)[0].slice(RAW.length + 1)}'\n`);
+    input = ['-f', 'concat', '-safe', '0', '-i', list];
+  }
   const mp4 = `${OUT}/${NAME}.mp4`;
   // Cut the recording into plain and sped-up stretches; clicks move to where their moment lands in the edit.
   const segs = [];
@@ -499,16 +547,15 @@ try {
   const remap = (x) => segs.reduce((out, [a, b, f]) => out + Math.max(0, Math.min(x, b) - a) / f, 0);
   const filter = `${segs
     .map(([a, b, f], i) => `[0:v]trim=start=${a}${b < Infinity ? `:end=${b}` : ''},setpts=(PTS-STARTPTS)/${f}[v${i}]`)
-    .join(';')};${segs.map((_, i) => `[v${i}]`).join('')}concat=n=${segs.length}:v=1:a=0[v]`;
+    .join(';')};${segs.map((_, i) => `[v${i}]`).join('')}concat=n=${segs.length}:v=1:a=0,fps=30,format=yuv420p[v]`;
   const wav = `${RAW}/soundtrack.wav`;
-  writeFileSync(wav, soundtrack(remap(now()) + 1, clicks.map(remap)));
+  writeFileSync(wav, soundtrack(remap(end), clicks.map(remap)));
   try {
     execFileSync('ffmpeg', [
       '-y',
       '-loglevel',
       'error',
-      '-i',
-      video,
+      ...input,
       '-i',
       wav,
       '-filter_complex',
@@ -517,6 +564,8 @@ try {
       '[v]',
       '-map',
       '1:a',
+      '-t',
+      String(remap(end)),
       '-c:v',
       'libx264',
       '-preset',
@@ -535,9 +584,8 @@ try {
       mp4,
     ]);
     console.log(`Saved ${mp4}`);
-  } catch {
-    renameSync(video, `${OUT}/${NAME}.webm`);
-    console.log(`ffmpeg not found: saved ${OUT}/${NAME}.webm`);
+  } catch (err) {
+    console.log(`ffmpeg failed (brew install ffmpeg if it is missing): ${err.message}`);
   }
 } finally {
   await browser.close();

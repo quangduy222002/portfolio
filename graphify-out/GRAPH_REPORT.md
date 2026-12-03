@@ -1,7 +1,7 @@
 # Graph Report - portfolio  (2026-12-03)
 
 ## Corpus Check
-- 134 files · ~185,454 words
+- 134 files · ~185,897 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 336 file(s) not represented in the graph (top: .glb 101, .mtl 91, .obj 91)
 - WARNING: 336 of 476 files seen (71%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1cb3f303`
+- Built from commit: `4af70005`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -303,7 +303,7 @@ Nodes (7): Bản vẽ Việt Nam mã hóa ngữ nghĩa bằng độ dày nét ch
 
 ### Community 51 - "record-demo.mjs"
 Cohesion: 0.20
-Nodes (5): HOME, ROOM_DELAY, ROOMS, server, VERTICAL
+Nodes (5): HOME, ROOM_DELAY, ROOMS, server, SHORT
 
 ### Community 53 - "ref_node_fs"
 Cohesion: 0.20
@@ -346,7 +346,7 @@ Nodes (10): assemblySpecs(), AssemblyTexture, paintMesh(), chairSpecs(), noise()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `$` connect `$` to `box/studio.ts`, `studio/app.ts`, `setupThree`, `configurator.ts`, `watch/index.astro`, `watch/stage.ts`, `assembly/app.ts`, `pages/index.astro`, `room/app.ts`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `startRoomcraft()` (e.g. with `.deleteSelection()` and `.draw()`) actually correct?**
   _`startRoomcraft()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `astro/tsconfigs/strict` to the rest of the system?**
