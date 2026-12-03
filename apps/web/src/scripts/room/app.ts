@@ -1654,6 +1654,12 @@ async function setupThree(
     // Ceiling and wall fittings would float over the cut-away walls of the dollhouse: show them in orbit and walk.
     house.setFixturesShown(m !== 'dollhouse');
     if (m === 'walk' && was !== 'walk') {
+      // Inside the home the dollhouse cut-away must not linger while it animates back: stand every wall up at once.
+      for (const w of house.walls) {
+        w.cut = 0;
+        w.group.scale.y = 1;
+        for (const o of w.openings) o.visible = true;
+      }
       controls.enabled = false;
       camera.fov = 68;
       camera.updateProjectionMatrix();

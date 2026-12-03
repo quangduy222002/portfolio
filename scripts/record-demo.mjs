@@ -432,7 +432,7 @@ try {
   const aiFrom = now() + 0.8; // the short cut plays typing and furnishing 2× faster
   await tap('#aiBtn');
   await page.locator('#aiRoom').selectOption('*home');
-  await page.locator('#aiStyle').selectOption('scandinavian');
+  await page.locator('#aiStyle').selectOption('japandi');
   await tap('#aiPrompt');
   await page.locator('#aiPrompt').fill('');
   await page.keyboard.type(BRIEF, { delay: SHORT ? 12 : 22 });
@@ -451,11 +451,11 @@ try {
     await say('Switch the style of the whole home in one click');
     await tap('#styleBtn');
     await wait(800);
-    await tap('[data-style=japandi]'); // picking a style closes the dialog
+    await tap('[data-style=indochine]'); // picking a style closes the dialog
     await wait(2200);
     await tap('#styleBtn');
     await wait(800);
-    await tap('[data-style=indochine]');
+    await tap('[data-style=japandi]'); // back to the home's Japandi for the rest of the film
     await wait(2200);
   }
 

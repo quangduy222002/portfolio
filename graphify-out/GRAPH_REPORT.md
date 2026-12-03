@@ -1,7 +1,7 @@
 # Graph Report - portfolio  (2026-12-03)
 
 ## Corpus Check
-- 134 files · ~185,897 words
+- 134 files · ~185,950 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 336 file(s) not represented in the graph (top: .glb 101, .mtl 91, .obj 91)
 - WARNING: 336 of 476 files seen (71%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4af70005`
+- Built from commit: `a0e4effd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -346,7 +346,7 @@ Nodes (10): assemblySpecs(), AssemblyTexture, paintMesh(), chairSpecs(), noise()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `$` connect `$` to `box/studio.ts`, `studio/app.ts`, `setupThree`, `configurator.ts`, `watch/index.astro`, `watch/stage.ts`, `assembly/app.ts`, `pages/index.astro`, `room/app.ts`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `startRoomcraft()` (e.g. with `.deleteSelection()` and `.draw()`) actually correct?**
   _`startRoomcraft()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `astro/tsconfigs/strict` to the rest of the system?**
@@ -354,7 +354,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `store/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.0766488413547237 - nodes in this community are weakly interconnected._
 - **Why does `@playwright/test` connect `package.json` to `record-demo.mjs`, `smoke.spec.ts`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `startStudio()` (e.g. with `.cancelCalibration()` and `.draw()`) actually correct?**
   _`startStudio()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Customize.tsx` be split into smaller, more focused modules?**
