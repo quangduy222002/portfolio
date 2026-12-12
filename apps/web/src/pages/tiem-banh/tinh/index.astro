@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '@fontsource-variable/playfair-display/wght.css';
+import '../../../styles/bakery.css';
+import { SHOP, facet } from '../../../scripts/bakery/catalog';
+
+// Mẫu 3 "Tinh tế": quiet and search-first. One large search that suggests themes as you type (and understands "elsa",
+// "dino", typing without accents), filters folded into dropdowns, and big pictures.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const popular = ['cong-chua', 'khung-long', 'hoa', 'trai-tim', 'toi-gian', 'vu-tru'];
+---
+
+<BaseLayout
+  title={`${SHOP.name}: bạn đang tìm bánh gì?`}
+  description="Gõ chủ đề, nhân vật hoặc mã bánh, xem ngay các mẫu phù hợp. Bản demo mẫu 3."
+  themeColor="#f7f4ef"
+  bodyClass="bk bk-tinh"
+  lang="vi"
+>
+  <a class="bk-skip" href="#mau-banh">
+    Tới danh sách bánh
+  </a>
+  <header class="tinh-top">
+    <a class="tinh-brand" href="#top">
+      {SHOP.name}
+    </a>
+    <a class="tinh-other" href={`${base}tiem-banh/`}>
+      Mẫu khác
+    </a>
+  </header>
+
+  <section id="top" class="tinh-hero">
+    <h1>Bạn đang tìm bánh gì?</h1>
+    <form class="tinh-search" role="search">
+      <label class="sr-only" for="tinh-q">
+        Tìm theo chủ đề, nhân vật hoặc mã bánh
+      </label>
+      <input
+        id="tinh-q"
+        type="search"
+        placeholder="Chủ đề, nhân vật hoặc mã bánh…"
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-controls="tinh-suggest"
+        data-bk-search
+        data-bk-scroll="#mau-banh"
+      />
+      <ul id="tinh-suggest" class="tinh-suggest" data-bk-suggest hidden></ul>
+    </form>
+    <p class="tinh-popular">
+      {popular.map((id) => {
+        const o = facet('chu-de').options.find((x) => x.id === id)!;
+        return (
+          <a href={`?chu-de=${id}#mau-banh`} data-bk-set={`chu-de:${id}`} data-bk-scroll="#mau-banh">
+            {o.label}
+          </a>
+        );
+      })}
+    </p>
+  </section>
+
+  <main id="mau-banh" class="tinh-main" aria-labelledby="tinh-title">
+    <h2 id="tinh-title" class="sr-only">
+      Mẫu bánh
+    </h2>
+    <div class="tinh-filters">
+      <div class="tinh-facets" data-bk-facets></div>
+      <label class="bk-sort">
+        <span class="sr-only">Sắp xếp</span>
+        <select data-bk-sort>
+          <option value="pho-bien">Phổ biến</option>
+          <option value="gia-tang">Giá thấp → cao</option>
+          <option value="gia-giam">Giá cao → thấp</option>
+        </select>
+      </label>
+    </div>
+    <div class="bk-toolbar">
+      <p class="bk-count" data-bk-count aria-live="polite"></p>
+      <div class="bk-active" data-bk-active></div>
+    </div>
+    <ul class="bk-grid" data-bk-grid></ul>
+  </main>
+
+  <footer class="tinh-foot">
+    <p>
+      {SHOP.name} · {SHOP.area}
+    </p>
+    <p class="bk-demo-note">Bản demo: tên tiệm, mẫu bánh và hình minh hoạ đều là dữ liệu mẫu.</p>
+  </footer>
+
+  <script>
+    import { mountCatalog } from '../../../scripts/bakery/app';
+    mountCatalog({ collapsed: true });
+  </script>
+</BaseLayout>

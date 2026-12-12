@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '@fontsource-variable/playfair-display/wght.css';
+import '../../../styles/bakery.css';
+import { CAKES, SHOP, facet } from '../../../scripts/bakery/catalog';
+import { cakeArt } from '../../../scripts/bakery/cake-art';
+
+// Mẫu 1 "Ấm áp": a warm, café-like page. Search in the hero, the most-asked themes as photo tiles, then the full album
+// with filters down the side (a drawer on phones).
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const themes = facet('chu-de').options.slice(0, 8);
+const coverOf = (theme: string) => CAKES.find((c) => c['chu-de'][0] === theme) ?? CAKES[0]!;
+const countOf = (theme: string) => CAKES.filter((c) => c['chu-de'].includes(theme)).length;
+const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)!);
+---
+
+<BaseLayout
+  title={`${SHOP.name}: tìm bánh sinh nhật theo chủ đề`}
+  description="Chọn chủ đề bé thích, lọc theo dịp và ngân sách, gửi mã bánh cho tiệm. Bản demo mẫu 1."
+  themeColor="#f6efe4"
+  bodyClass="bk bk-am"
+  lang="vi"
+>
+  <a class="bk-skip" href="#album">
+    Tới album bánh
+  </a>
+  <header class="am-top">
+    <a class="am-brand" href="#top">
+      {SHOP.name}
+      <span>{SHOP.area}</span>
+    </a>
+    <nav aria-label="Trong trang">
+      <a href="#chu-de">Chủ đề</a>
+      <a href="#album">Album</a>
+      <a href="#dat-banh">Cách đặt</a>
+      <a class="bk-btn bk-btn-sm" href={`${base}tiem-banh/`}>
+        Xem mẫu khác
+      </a>
+    </nav>
+  </header>
+
+  <section id="top" class="am-hero">
+    <div class="am-hero-copy">
+      <p class="am-kicker">Bánh kem làm theo yêu cầu</p>
+      <h1>
+        Bánh sinh nhật đúng chủ đề bé thích, tìm trong <em>một phút</em>.
+      </h1>
+      <p class="am-lede">
+        Gõ tên nhân vật hoặc chọn chủ đề, lọc theo dịp và ngân sách. Ưng mẫu nào, gửi mã bánh cho tiệm là xong.
+      </p>
+      <form class="am-search" role="search">
+        <label class="sr-only" for="am-q">
+          Tìm bánh
+        </label>
+        <input
+          id="am-q"
+          type="search"
+          name="q"
+          placeholder="Khủng long, elsa…"
+          autocomplete="off"
+          enterkeyhint="search"
+          data-bk-search
+          data-bk-scroll="#album"
+        />
+        <button class="bk-btn" type="submit">
+          Tìm bánh
+        </button>
+      </form>
+      <p class="am-quick">
+        Hay tìm:
+        {['khung-long', 'cong-chua', 'sieu-anh-hung', 'hoa'].map((id) => (
+          <a href={`?chu-de=${id}#album`} data-bk-set={`chu-de:${id}`} data-bk-scroll="#album">
+            {facet('chu-de').options.find((o) => o.id === id)!.label}
+          </a>
+        ))}
+      </p>
+    </div>
+    <div class="am-hero-art" aria-hidden="true">
+      {hero.map((c) => (
+        <div class="am-hero-cake" set:html={cakeArt(c, '')} />
+      ))}
+    </div>
+  </section>
+
+  <main>
+    <section id="chu-de" class="am-themes" aria-labelledby="am-themes-title">
+      <h2 id="am-themes-title">Chủ đề được hỏi nhiều</h2>
+      <ul>
+        {themes.map((t) => (
+          <li>
+            <a href={`?chu-de=${t.id}#album`} data-bk-set={`chu-de:${t.id}`} data-bk-scroll="#album">
+              <span class="am-tile-art" set:html={cakeArt(coverOf(t.id), '')} />
+              <span class="am-tile-name">{t.label}</span>
+              <span class="am-tile-n">{countOf(t.id)} mẫu</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="album" class="am-album" aria-labelledby="am-album-title">
+      <div class="am-album-head">
+        <h2 id="am-album-title">Album bánh</h2>
+        <p class="bk-count" data-bk-count aria-live="polite"></p>
+      </div>
+      <div class="am-album-body">
+        <aside class="am-side" aria-label="Bộ lọc">
+          <button
+            type="button"
+            class="bk-btn bk-btn-ghost am-filter-toggle"
+            data-bk-filters-toggle
+            aria-expanded="false"
+          >
+            Bộ lọc
+          </button>
+          <div class="am-facets" data-bk-facets></div>
+        </aside>
+        <div>
+          <div class="bk-toolbar">
+            <div class="bk-active" data-bk-active></div>
+            <label class="bk-sort">
+              <span>Sắp xếp</span>
+              <select data-bk-sort>
+                <option value="pho-bien">Phổ biến</option>
+                <option value="gia-tang">Giá thấp → cao</option>
+                <option value="gia-giam">Giá cao → thấp</option>
+              </select>
+            </label>
+          </div>
+          <ul class="bk-grid" data-bk-grid></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="dat-banh" class="am-steps" aria-labelledby="am-steps-title">
+      <h2 id="am-steps-title">Đặt bánh trong 3 bước</h2>
+      <ol>
+        <li>
+          <strong>Chọn mẫu</strong> theo chủ đề, dịp và ngân sách.
+        </li>
+        <li>
+          <strong>Gửi mã bánh</strong> qua Zalo hoặc Messenger, tin nhắn đã soạn sẵn.
+        </li>
+        <li>
+          <strong>Chốt chi tiết</strong>: size, chữ trên bánh, giờ nhận. Tiệm báo giá ngay.
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="am-foot">
+    <p>
+      {SHOP.name} · {SHOP.area}
+    </p>
+    <p class="bk-demo-note">Bản demo: tên tiệm, mẫu bánh và hình minh hoạ đều là dữ liệu mẫu.</p>
+  </footer>
+
+  <script>
+    import { mountCatalog } from '../../../scripts/bakery/app';
+    mountCatalog();
+  </script>
+</BaseLayout>

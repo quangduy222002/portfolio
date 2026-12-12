@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/bakery.css';
+import { SHOP, facet } from '../../../scripts/bakery/catalog';
+
+// Mẫu 2 "Tươi vui": made for phones. Three tap-only questions (cho ai, dịp gì, bao nhiêu tiền) narrow the album the
+// way a shop assistant would, then theme chips refine it.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const steps = [
+  { facet: 'cho-ai', q: 'Bánh dành cho ai?' },
+  { facet: 'dip', q: 'Dịp gì vậy?' },
+  { facet: 'gia', q: 'Ngân sách khoảng bao nhiêu?' },
+] as const;
+const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '500-1000': '💰', 'tren-1000': '💎' };
+---
+
+<BaseLayout
+  title={`${SHOP.name}: 3 câu hỏi là ra bánh`}
+  description="Trả lời 3 câu hỏi, xem ngay những mẫu bánh hợp với bạn. Bản demo mẫu 2."
+  themeColor="#fff4f1"
+  bodyClass="bk bk-vui"
+  lang="vi"
+>
+  <a class="bk-skip" href="#ket-qua">
+    Tới danh sách bánh
+  </a>
+  <header class="vui-top">
+    <a class="vui-brand" href="#top">
+      <span aria-hidden="true">🧁</span> {SHOP.name}
+    </a>
+    <a class="vui-other" href={`${base}tiem-banh/`}>
+      Mẫu khác
+    </a>
+  </header>
+
+  <section id="top" class="vui-finder" aria-labelledby="vui-title">
+    <h1 id="vui-title">
+      Tìm bánh trong <span>3 câu hỏi</span>
+    </h1>
+    <p class="vui-lede">Bấm chọn thôi, không cần gõ. Tiệm gợi ý mẫu hợp nhất cho bạn.</p>
+    <ol class="vui-dots" aria-hidden="true">
+      {steps.map((_, i) => (
+        <li data-dot={i} />
+      ))}
+    </ol>
+    {steps.map((s, i) => (
+      <fieldset class="vui-step" data-step={i} hidden={i > 0}>
+        <legend>
+          <span class="vui-step-n">Câu {i + 1}/3</span>
+          {s.q}
+        </legend>
+        <div class="vui-choices">
+          {facet(s.facet).options.map((o) => (
+            <button type="button" class="vui-choice" data-facet={s.facet} data-value={o.id}>
+              <span aria-hidden="true">{o.icon ?? icons[o.id]}</span>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <div class="vui-step-foot">
+          {i > 0 && (
+            <button type="button" class="vui-link" data-back>
+              ← Quay lại
+            </button>
+          )}
+          <button type="button" class="vui-link" data-skip>
+            {i < 2 ? 'Bỏ qua câu này' : 'Bỏ qua, xem bánh'}
+          </button>
+        </div>
+      </fieldset>
+    ))}
+  </section>
+
+  <main id="ket-qua" class="vui-results" aria-labelledby="vui-results-title">
+    <div class="vui-bar">
+      <h2 id="vui-results-title">
+        Bánh hợp với bạn <span class="bk-count" data-bk-count aria-live="polite"></span>
+      </h2>
+      <form class="vui-search" role="search">
+        <label class="sr-only" for="vui-q">
+          Tìm theo tên hoặc nhân vật
+        </label>
+        <input
+          id="vui-q"
+          type="search"
+          placeholder="🔍 Tìm: khủng long, elsa, bento…"
+          autocomplete="off"
+          enterkeyhint="search"
+          data-bk-search
+        />
+      </form>
+      <div class="vui-chips" data-bk-facets></div>
+      <div class="bk-active" data-bk-active></div>
+    </div>
+    <ul class="bk-grid" data-bk-grid></ul>
+    <button type="button" class="vui-restart bk-btn bk-btn-ghost" data-restart>
+      Làm lại 3 câu hỏi
+    </button>
+  </main>
+
+  <footer class="vui-foot">
+    <p>
+      {SHOP.name} · {SHOP.area}
+    </p>
+    <p class="bk-demo-note">Bản demo: tên tiệm, mẫu bánh và hình minh hoạ đều là dữ liệu mẫu.</p>
+  </footer>
+
+  <script>
+    import { mountCatalog } from '../../../scripts/bakery/app';
+    import type { FacetId } from '../../../scripts/bakery/catalog';
+
+    const cat = mountCatalog({ facets: ['chu-de', 'kieu'] });
+    const steps = [...document.querySelectorAll<HTMLFieldSetElement>('.vui-step')];
+    const dots = [...document.querySelectorAll<HTMLElement>('.vui-dots li')];
+    const results = document.getElementById('ket-qua')!;
+    let at = 0;
+
+    function show(i: number, focus = true) {
+      at = Math.max(0, Math.min(i, steps.length - 1));
+      steps.forEach((s, k) => (s.hidden = k !== at));
+      dots.forEach((d, k) => d.classList.toggle('on', k <= at));
+      // Keyboard users land on the next question; never on first load.
+      if (focus) steps[at]!.querySelector<HTMLButtonElement>('.vui-choice')?.focus({ preventScroll: true });
+    }
+    function next() {
+      if (at < steps.length - 1) show(at + 1);
+      else results.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.querySelector('.vui-finder')!.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      const choice = t.closest<HTMLButtonElement>('.vui-choice');
+      if (choice) {
+        // One answer per question: picking again replaces it.
+        cat.set(choice.dataset.facet as FacetId, [choice.dataset.value!]);
+        next();
+      } else if (t.closest('[data-skip]')) {
+        cat.set(steps[at]!.querySelector<HTMLElement>('.vui-choice')!.dataset.facet as FacetId, []);
+        next();
+      } else if (t.closest('[data-back]')) show(at - 1);
+    });
+
+    // Answers stay marked (also after a reload from a shared link) so the finder reads as a summary.
+    cat.onChange((s) => {
+      for (const b of document.querySelectorAll<HTMLButtonElement>('.vui-choice'))
+        b.setAttribute('aria-pressed', String(!!s.sel[b.dataset.facet as FacetId]?.includes(b.dataset.value!)));
+    });
+
+    document.querySelector('[data-restart]')!.addEventListener('click', () => {
+      cat.clear();
+      show(0);
+      document.getElementById('top')!.scrollIntoView({ behavior: 'smooth' });
+    });
+    show(0, false);
+  </script>
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '@fontsource-variable/playfair-display/wght.css';
+import '../../styles/bakery.css';
+import { CAKES, FACETS, SHOP } from '../../scripts/bakery/catalog';
+import { cakeArt } from '../../scripts/bakery/cake-art';
+
+// Index for the client: three takes on the same idea (find a cake by theme instead of asking the shop), side by side.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const pick = (id: string) => CAKES.find((c) => c.id === id)!;
+const designs = [
+  {
+    href: 'am/',
+    name: 'Mẫu 1 · Ấm áp',
+    cake: pick('M024'),
+    text: 'Kiểu tiệm cà phê: tìm kiếm ngay đầu trang, ô chủ đề có ảnh, album có bộ lọc bên cạnh (thành ngăn kéo trên điện thoại).',
+    best: 'Hợp khi khách hay xem trên máy tính, muốn lướt nhiều mẫu.',
+  },
+  {
+    href: 'vui/',
+    name: 'Mẫu 2 · Tươi vui',
+    cake: pick('M006'),
+    text: 'Ba câu hỏi bấm chọn (cho ai, dịp gì, ngân sách), giống nhân viên tư vấn hỏi khách, rồi lọc tiếp bằng chip chủ đề.',
+    best: 'Hợp khi khách vào từ điện thoại, quảng cáo Facebook hoặc TikTok.',
+  },
+  {
+    href: 'tinh/',
+    name: 'Mẫu 3 · Tinh tế',
+    cake: pick('M049'),
+    text: 'Một ô tìm kiếm lớn gợi ý chủ đề khi gõ (hiểu cả "elsa", "dino", gõ không dấu), bộ lọc gọn trong menu, ảnh to.',
+    best: 'Hợp khi khách biết mình muốn gì, tiệm muốn hình ảnh sang hơn.',
+  },
+];
+const optionCount = FACETS.reduce((n, f) => n + f.options.length, 0);
+---
+
+<BaseLayout
+  title={`${SHOP.name}: 3 mẫu web tìm bánh theo chủ đề`}
+  description="Ba bản demo web cho tiệm bánh: khách tự tìm bánh theo chủ đề, dịp và ngân sách, rồi gửi mã bánh để đặt."
+  themeColor="#f6efe4"
+  bodyClass="bk bk-index"
+  lang="vi"
+>
+  <main class="ix">
+    <header class="ix-head">
+      <p class="ix-kicker">Demo cho {SHOP.name}</p>
+      <h1>Khách tự tìm bánh theo chủ đề, tiệm bớt thời gian tư vấn.</h1>
+      <p class="ix-lede">
+        Cả ba mẫu dùng chung một album {CAKES.length} bánh và {optionCount} lựa chọn lọc: chủ đề, dành cho ai, dịp, kiểu
+        bánh, ngân sách. Tìm kiếm hiểu tiếng Việt không dấu. Mỗi bánh có mã riêng; bấm "Nhắn tiệm" là có sẵn tin nhắn
+        kèm mã. Danh sách đang lọc nằm ngay trên đường link, nên nhân viên gửi được cho khách một danh sách đã chọn sẵn.
+      </p>
+    </header>
+    <ul class="ix-list">
+      {designs.map((d) => (
+        <li>
+          <a href={`${base}tiem-banh/${d.href}`}>
+            <span class="ix-art" set:html={cakeArt(d.cake, '')} />
+            <span class="ix-body">
+              <span class="ix-name">{d.name}</span>
+              <span class="ix-text">{d.text}</span>
+              <span class="ix-best">{d.best}</span>
+              <span class="ix-go">Mở mẫu →</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="bk-demo-note">
+      Tên tiệm, mẫu bánh và hình minh hoạ là dữ liệu mẫu. Bản thật dùng ảnh và bảng giá của tiệm.
+    </p>
+  </main>
+</BaseLayout>
