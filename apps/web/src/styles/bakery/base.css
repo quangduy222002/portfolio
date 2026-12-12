@@ -695,3 +695,8 @@ body.bk {
 .ix-credits a {
   color: inherit;
 }
+/* The warm and dark sites name things in words only; emojis stay on the playful site. */
+body.bk-am .bk-ico,
+body.bk-tinh .bk-ico {
+  display: none;
+}

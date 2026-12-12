@@ -183,7 +183,7 @@ export function mountCatalog(opts: Options = {}) {
       for (const o of f.options)
         if (fold(`${o.label} ${o.keywords ?? ''}`).includes(q))
           hits.push(
-            `<li><button type="button" data-bk-pick="${f.id}:${o.id}">${o.icon ? `<span aria-hidden="true">${o.icon}</span>` : ''}${o.label}<small>${f.label}</small></button></li>`,
+            `<li><button type="button" data-bk-pick="${f.id}:${o.id}">${o.icon ? `<span class="bk-ico" aria-hidden="true">${o.icon}</span>` : ''}${o.label}<small>${f.label}</small></button></li>`,
           );
     }
     suggestEl.innerHTML = hits.slice(0, 6).join('');
@@ -299,7 +299,7 @@ export function mountCatalog(opts: Options = {}) {
     const tags = (['chu-de', 'cho-ai', 'dip', 'kieu'] as FacetId[]).flatMap((f) =>
       values(c, f).map(
         (v) =>
-          `<li><button type="button" data-bk-tag="${f}:${v}">${option(f, v)?.icon ?? ''} ${option(f, v)?.label}</button></li>`,
+          `<li><button type="button" data-bk-tag="${f}:${v}"><span class="bk-ico" aria-hidden="true">${option(f, v)?.icon ?? ''}</span> ${option(f, v)?.label}</button></li>`,
       ),
     );
     dialog.innerHTML = `
@@ -443,13 +443,6 @@ export function mountCatalog(opts: Options = {}) {
     onSheet(fn: () => void) {
       if (ready && SHOP.sheetCsvUrl) fn();
       else if (!ready) loaded.push(fn);
-    },
-    /** A theme's cover: its own photo, else the photo or drawing of its first cake. */
-    cover(themeId: string) {
-      const img = option('chu-de', themeId)?.image;
-      if (img) return `<img class="bk-photo" src="${esc(img)}" alt="" loading="lazy" decoding="async">`;
-      const c = CAKES.find((x) => x['chu-de'].includes(themeId));
-      return c ? art(c) : '';
     },
   };
 }

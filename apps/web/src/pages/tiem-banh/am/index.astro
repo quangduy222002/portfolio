@@ -17,7 +17,6 @@ const ticker = [
   'Tặng nến và thiệp chúc mừng',
 ];
 const themes = facet('chu-de').options.slice(0, 8);
-const coverOf = (theme: string) => CAKES.find((c) => c['chu-de'][0] === theme) ?? CAKES[0]!;
 const countOf = (theme: string) => CAKES.filter((c) => c['chu-de'].includes(theme)).length;
 const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)!);
 ---
@@ -115,7 +114,6 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
         {themes.map((t) => (
           <li data-rv="up">
             <a href={`?chu-de=${t.id}#album`} data-bk-set={`chu-de:${t.id}`} data-bk-scroll="#album">
-              <span class="am-tile-art" set:html={cakeArt(coverOf(t.id), '')} />
               <span class="am-tile-name">{t.label}</span>
               <span class="am-tile-n" data-bk-theme-count={t.id}>
                 {countOf(t.id)} mẫu
@@ -208,8 +206,8 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
       document.querySelector('[data-am-tiles]')!.innerHTML = themes
         .slice(0, 8)
         .map(
-          (t) => `<li><a ${link(t.id)}><span class="am-tile-art">${cat.cover(t.id)}</span>
-            <span class="am-tile-name">${t.label}</span><span class="am-tile-n" data-bk-theme-count="${t.id}"></span></a></li>`,
+          (t) =>
+            `<li><a ${link(t.id)}><span class="am-tile-name">${t.label}</span><span class="am-tile-n" data-bk-theme-count="${t.id}"></span></a></li>`,
         )
         .join('');
     });

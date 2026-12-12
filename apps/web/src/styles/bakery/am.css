@@ -262,40 +262,48 @@ body.bk.bk-am {
   gap: var(--gap);
   list-style: none;
 }
+/* Text tiles: the theme name set large in the display face, the count underneath, an arrow that nudges on hover. */
 .am-themes a {
+  position: relative;
   display: grid;
-  gap: 2px;
-}
-.am-tile-art {
-  display: block;
-  aspect-ratio: 1;
-  margin-bottom: 8px;
+  gap: 6px;
+  padding: 22px 20px 18px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
+  background: var(--card);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
-.am-tile-art :is(svg, img) {
-  width: 100%;
-  height: 100%;
-  transition: transform 400ms var(--ease-out);
+.am-themes a::after {
+  content: '→';
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  color: var(--accent);
+  transition: transform 200ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .am-themes a:hover .am-tile-art :is(svg, img) {
-    transform: scale(1.05);
+  .am-themes a:hover {
+    border-color: var(--accent);
+  }
+  .am-themes a:hover::after {
+    transform: translateX(4px);
   }
 }
 @media (min-width: 760px) {
   .am-themes ul {
     grid-template-columns: repeat(4, 1fr);
   }
-  .am-themes .am-tile-art {
-    aspect-ratio: 16 / 10;
-  }
 }
 .am-tile-name {
-  font-weight: 600;
+  font-family: var(--head);
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.15;
 }
 .am-tile-n {
   font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
