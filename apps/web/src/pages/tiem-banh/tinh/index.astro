@@ -63,7 +63,7 @@ const featured = ['M024', 'M049', 'M006'].map((id) => cakeById(id)!);
       />
       <ul id="tinh-suggest" class="tinh-suggest" data-bk-suggest hidden></ul>
     </form>
-    <p class="tinh-popular">
+    <p class="tinh-popular" data-tinh-popular>
       {popular.map((id) => {
         const o = facet('chu-de').options.find((x) => x.id === id)!;
         return (
@@ -133,6 +133,18 @@ const featured = ['M024', 'M049', 'M006'].map((id) => cakeById(id)!);
 
   <script>
     import { mountCatalog } from '../../../scripts/bakery/app';
-    mountCatalog({ collapsed: true, dark: true });
+    import { facet } from '../../../scripts/bakery/catalog';
+
+    const cat = mountCatalog({ collapsed: true, dark: true });
+    // With the shop's sheet, the popular links follow its theme tab (first 6 rows).
+    cat.onSheet(() => {
+      document.querySelector('[data-tinh-popular]')!.innerHTML = facet('chu-de')
+        .options.slice(0, 6)
+        .map(
+          (t) =>
+            `<a href="?chu-de=${t.id}#mau-banh" data-bk-set="chu-de:${t.id}" data-bk-scroll="#mau-banh">${t.label}</a>`,
+        )
+        .join('');
+    });
   </script>
 </BaseLayout>

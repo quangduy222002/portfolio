@@ -1,10 +1,12 @@
-import { FACETS, PALETTES, fold, option, type Cake, type FacetId } from './catalog';
+import { FACETS, PALETTES, fold, option, type Cake, type FacetId, type Option } from './catalog';
 
 /**
  * Reads the shop's cake list from a Google Sheet published as CSV, so staff add and edit cakes in a spreadsheet instead
  * of code. Columns are matched by name, with or without accents, in any order (docs/tiem-banh-google-sheet.md):
  *   Mã · Tên · Chủ đề · Dành cho · Dịp · Kiểu · Giá · Tầng · Màu · Ảnh · Ghi chú
  * Tags may be written as their labels ("Công chúa, Kỳ lân") or ids. Rows higher up count as more popular.
+ * Themes come from their own tab (themesFromCsv): Tên · Biểu tượng · Từ khoá · Ảnh, so the shop can add one ("Hello
+ * Kitty") without code.
  */
 
 /** RFC 4180 CSV: quoted fields may hold commas, quotes ("") and line breaks. */
@@ -98,13 +100,53 @@ export function imageUrl(raw: string) {
   return drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1000` : url;
 }
 
-export function cakesFromCsv(text: string): Cake[] {
+/** Header row → a reader for named columns (accents, case and spacing ignored). */
+function table(text: string, columns: Record<string, string[]>) {
   const [head, ...rows] = parseCsv(text);
-  if (!head) return [];
-  const names = head.map((h) => fold(h.trim()).replace(/\s+/g, ' '));
-  const col = (key: string) => names.findIndex((n) => COLUMNS[key]!.includes(n));
-  const at = Object.fromEntries(Object.keys(COLUMNS).map((k) => [k, col(k)]));
+  const names = (head ?? []).map((h) => fold(h.trim()).replace(/\s+/g, ' '));
+  const at = Object.fromEntries(
+    Object.entries(columns).map(([k, aliases]) => [k, names.findIndex((n) => aliases.includes(n))]),
+  );
   const cell = (r: string[], key: string) => (at[key]! >= 0 ? (r[at[key]!] ?? '').trim() : '');
+  return { rows, cell };
+}
+
+/** "Hello Kitty" → "hello-kitty": the theme's id in links (?chu-de=hello-kitty). */
+export const slug = (s: string) =>
+  fold(s)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+export function themesFromCsv(text: string): Option[] {
+  const { rows, cell } = table(text, {
+    id: ['ma', 'ma chu de'],
+    label: ['ten', 'ten chu de', 'chu de'],
+    icon: ['bieu tuong', 'icon', 'emoji'],
+    keywords: ['tu khoa', 'tu khoa tim kiem'],
+    image: ['anh', 'anh bia', 'hinh'],
+  });
+  const seen = new Set<string>();
+  const out: Option[] = [];
+  // Theme names and icons are put into the page as HTML: drop the characters that could make them markup.
+  const plain = (v: string) => v.replace(/[<>"]/g, '');
+  for (const r of rows) {
+    const label = plain(cell(r, 'label'));
+    const id = slug(cell(r, 'id') || label);
+    if (!label || !id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      label,
+      icon: plain(cell(r, 'icon')) || '🎂',
+      keywords: fold(cell(r, 'keywords')).replace(/[,;]/g, ' ') || undefined,
+      image: imageUrl(cell(r, 'image')),
+    });
+  }
+  return out;
+}
+
+export function cakesFromCsv(text: string): Cake[] {
+  const { rows, cell } = table(text, COLUMNS);
 
   const seen = new Set<string>();
   const cakes: Cake[] = [];

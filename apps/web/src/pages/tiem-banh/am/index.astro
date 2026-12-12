@@ -84,7 +84,7 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
           Tìm bánh
         </button>
       </form>
-      <p class="am-quick">
+      <p class="am-quick" data-am-quick>
         Hay tìm:
         {['khung-long', 'cong-chua', 'sieu-anh-hung', 'hoa'].map((id) => (
           <a href={`?chu-de=${id}#album`} data-bk-set={`chu-de:${id}`} data-bk-scroll="#album">
@@ -111,7 +111,7 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
   <main>
     <section id="chu-de" class="am-themes" aria-labelledby="am-themes-title">
       <h2 id="am-themes-title">Chủ đề được hỏi nhiều</h2>
-      <ul>
+      <ul data-am-tiles>
         {themes.map((t) => (
           <li data-rv="up">
             <a href={`?chu-de=${t.id}#album`} data-bk-set={`chu-de:${t.id}`} data-bk-scroll="#album">
@@ -189,7 +189,27 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
   <script>
     import { mountCatalog } from '../../../scripts/bakery/app';
     import { initReveals } from '../../../lib/dom/reveal';
-    mountCatalog();
+    import { facet } from '../../../scripts/bakery/catalog';
+
+    const cat = mountCatalog();
     initReveals();
+    // With the shop's sheet, the quick links and theme tiles follow its theme tab (first 4 and first 8 rows).
+    cat.onSheet(() => {
+      const themes = facet('chu-de').options;
+      const link = (id: string) => `href="?chu-de=${id}#album" data-bk-set="chu-de:${id}" data-bk-scroll="#album"`;
+      document.querySelector('[data-am-quick]')!.innerHTML =
+        'Hay tìm: ' +
+        themes
+          .slice(0, 4)
+          .map((t) => `<a ${link(t.id)}>${t.label}</a>`)
+          .join(' ');
+      document.querySelector('[data-am-tiles]')!.innerHTML = themes
+        .slice(0, 8)
+        .map(
+          (t) => `<li><a ${link(t.id)}><span class="am-tile-art">${cat.cover(t.id)}</span>
+            <span class="am-tile-name">${t.label}</span><span class="am-tile-n" data-bk-theme-count="${t.id}"></span></a></li>`,
+        )
+        .join('');
+    });
   </script>
 </BaseLayout>

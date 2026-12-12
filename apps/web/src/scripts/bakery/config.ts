@@ -7,8 +7,9 @@
  *   messenger the Facebook page's username after m.me/          e.g. 'tiembanhmay'
  *   phone     digits only, used for the call button              e.g. '0912345678'
  *
- * Cake list: paste the Google Sheet's "Publish to web → CSV" link into `sheetCsvUrl` (see docs/tiem-banh-google-sheet.md).
- * Empty: the site shows the sample cakes built into catalog.ts.
+ * Cakes and themes: the Google Sheet has two tabs, "Bánh" and "Chủ đề". Publish each to the web as CSV and paste the
+ * links into `sheetCsvUrl` and `themesCsvUrl` (see docs/tiem-banh-google-sheet.md). Empty: the samples in catalog.ts.
+ * `themesCsvUrl` alone may stay empty; the built-in themes are used then.
  */
 export const SHOP = {
   name: 'Tiệm Bánh Mây',
@@ -21,4 +22,5 @@ export const SHOP = {
   zalo: '',
   messenger: '',
   sheetCsvUrl: '',
+  themesCsvUrl: '',
 };

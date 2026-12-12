@@ -131,3 +131,28 @@ test('bakery sheet template reads back as the sample cakes', async ({}, info) =>
     ['A1', 'Bánh "đặc biệt", 2 tầng', 300, ['cong-chua', 'khung-long']],
   ]);
 });
+
+// eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument to be destructured
+test('bakery themes tab reads back as the built-in themes, and new themes need no code', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'pure parsing, once is enough');
+  const { readFileSync } = await import('node:fs');
+  const { themesFromCsv, cakesFromCsv, slug } = await import('../../apps/web/src/scripts/bakery/sheet');
+  const { facet, setThemes } = await import('../../apps/web/src/scripts/bakery/catalog');
+  // A sheet theme's code is made from its name ("Xe ô tô" → xe-o-to), so links use readable codes.
+  const builtIn = facet('chu-de').options.map((o) => [slug(o.label), o.label, o.icon]);
+  const themes = themesFromCsv(readFileSync('docs/tiem-banh-mau-chu-de.csv', 'utf8'));
+  expect(themes.map((o) => [o.id, o.label, o.icon])).toEqual(builtIn);
+
+  const own = themesFromCsv('Tên,Biểu tượng,Từ khoá\nHello Kitty,🐱,"mèo, kitty"\n<b>Lạ</b>,,\nHello Kitty,🐈,\n');
+  expect(own.map((o) => [o.id, o.label, o.icon])).toEqual([
+    ['hello-kitty', 'Hello Kitty', '🐱'],
+    ['bla-b', 'bLạ/b', '🎂'],
+  ]);
+  const saved = facet('chu-de').options;
+  setThemes(own);
+  try {
+    expect(cakesFromCsv('Mã,Tên,Giá,Chủ đề\nK1,Mèo hồng,300k,hello kitty\n')[0]!['chu-de']).toEqual(['hello-kitty']);
+  } finally {
+    setThemes(saved);
+  }
+});

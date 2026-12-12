@@ -11,6 +11,7 @@ import {
   readState,
   results,
   setCakes,
+  setThemes,
   similar,
   values,
   writeState,
@@ -20,7 +21,7 @@ import {
   type State,
 } from './catalog';
 import { cakeArt } from './cake-art';
-import { cakesFromCsv } from './sheet';
+import { cakesFromCsv, themesFromCsv } from './sheet';
 
 /**
  * The catalogue UI shared by the three /tiem-banh/ designs. Each page lays out its own markup and marks the parts with
@@ -50,7 +51,8 @@ export function mountCatalog(opts: Options = {}) {
       : cakeArt(c, c.name, opts);
   const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, draw(c)).get(c.id)!;
   const ids = opts.facets ?? FACETS.map((f) => f.id);
-  const state: State = readState(new URLSearchParams(location.search));
+  const linked = new URLSearchParams(location.search); // kept: a link may name a theme that only the sheet has
+  const state: State = readState(linked);
   const listeners: ((s: State) => void)[] = [];
 
   const search = $<HTMLInputElement>('[data-bk-search]');
@@ -62,7 +64,8 @@ export function mountCatalog(opts: Options = {}) {
   const suggestEl = $<HTMLElement>('[data-bk-suggest]');
 
   // ---------- filter groups: rendered once, then only their pressed state and counts change ----------
-  if (facetsEl) {
+  function renderFacets() {
+    if (!facetsEl) return;
     facetsEl.innerHTML = ids
       .map((id) => {
         const f = facet(id);
@@ -82,6 +85,9 @@ export function mountCatalog(opts: Options = {}) {
         </details>`;
       })
       .join('');
+  }
+  if (facetsEl) {
+    renderFacets();
     facetsEl.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('.bk-opt');
       if (b) toggle(b.dataset.facet as FacetId, b.dataset.value!);
@@ -379,19 +385,42 @@ export function mountCatalog(opts: Options = {}) {
     } else location.href = target;
   });
 
-  // ---------- the shop's own list from its Google Sheet (SHOP.sheetCsvUrl); the samples stay when it is not set ----------
+  // ---------- the shop's own themes and cakes from its Google Sheet; the samples stay when it is not set ----------
   const deep = new URLSearchParams(location.search).get('banh');
+  const loaded: (() => void)[] = [];
+  let ready = false;
+  const done = () => {
+    ready = true;
+    for (const fn of loaded) fn();
+  };
+  const csv = (url: string) =>
+    fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   if (SHOP.sheetCsvUrl) {
     loading = true;
     update(false);
-    fetch(SHOP.sheetCsvUrl, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((csv) => {
-        const list = cakesFromCsv(csv);
+    Promise.all([SHOP.themesCsvUrl ? csv(SHOP.themesCsvUrl) : null, csv(SHOP.sheetCsvUrl)])
+      .then(([themesCsv, cakesCsv]) => {
+        if (themesCsv) {
+          const themes = themesFromCsv(themesCsv);
+          if (themes.length) {
+            setThemes(themes); // before the cakes: they are matched to themes by name
+            const fromLink = readState(linked).sel['chu-de'];
+            if (fromLink && !state.sel['chu-de']) state.sel['chu-de'] = fromLink;
+          }
+        }
+        const list = cakesFromCsv(cakesCsv);
         if (!list.length) throw new Error('empty sheet');
         setCakes(list);
+        // Links may name themes the sheet no longer has.
+        for (const f of ids) {
+          const known = new Set(facet(f).options.map((o) => o.id));
+          if (state.sel[f]) state.sel[f] = state.sel[f]!.filter((v) => known.has(v));
+          if (!state.sel[f]?.length) delete state.sel[f];
+        }
         arts.clear();
         loading = false;
+        renderFacets();
+        done(); // pages redraw their own theme links first, so update() fills in their counts
         update();
         if (deep) openCake(deep);
       })
@@ -402,6 +431,7 @@ export function mountCatalog(opts: Options = {}) {
   } else {
     update(false);
     if (deep) openCake(deep);
+    ready = true;
   }
 
   return {
@@ -412,6 +442,18 @@ export function mountCatalog(opts: Options = {}) {
     onChange(fn: (s: State) => void) {
       listeners.push(fn);
       fn(state);
+    },
+    /** Runs once the shop's sheet has loaded (not at all for the built-in samples, which the page already shows). */
+    onSheet(fn: () => void) {
+      if (ready && SHOP.sheetCsvUrl) fn();
+      else if (!ready) loaded.push(fn);
+    },
+    /** A theme's cover: its own photo, else the photo or drawing of its first cake. */
+    cover(themeId: string) {
+      const img = option('chu-de', themeId)?.image;
+      if (img) return `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`;
+      const c = CAKES.find((x) => x['chu-de'].includes(themeId));
+      return c ? art(c) : '';
     },
   };
 }

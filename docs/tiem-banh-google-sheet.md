@@ -1,19 +1,35 @@
 # Tiệm bánh: quản lý danh sách bánh bằng Google Sheet
 
-Cả 3 mẫu web (`/tiem-banh/am/`, `/vui/`, `/tinh/`) đọc danh sách bánh từ một Google Sheet. Nhân viên thêm, sửa, xoá bánh
-ngay trong bảng tính; web tự cập nhật, không cần sửa code hay build lại.
+Cả 3 mẫu web (`/tiem-banh/am/`, `/vui/`, `/tinh/`) đọc danh sách bánh **và chủ đề** từ một Google Sheet có 2 trang tính:
+**Bánh** và **Chủ đề**. Nhân viên thêm, sửa, xoá ngay trong bảng tính; web tự cập nhật, không cần sửa code hay build lại.
 
 ## Cài đặt một lần
 
-1. Mở Google Sheets, tạo bảng tính mới, chọn **Tệp → Nhập → Tải lên** và chọn file
-   [`tiem-banh-mau-banh.csv`](tiem-banh-mau-banh.csv) (52 bánh mẫu). Chọn "Thay thế bảng tính hiện tại".
-2. **Tệp → Chia sẻ → Công bố lên web**. Chọn trang tính đầu tiên, định dạng **Giá trị được phân tách bằng dấu phẩy
-   (.csv)**, bấm **Công bố**, rồi sao chép đường link (dạng `https://docs.google.com/spreadsheets/d/e/…/pub?…output=csv`).
-3. Dán link đó vào `sheetCsvUrl` trong `apps/web/src/scripts/bakery/config.ts`, rồi build và đưa web lên như thường.
+1. Tải file [`tiem-banh-google-sheet.xlsx`](tiem-banh-google-sheet.xlsx) (52 bánh mẫu, 15 chủ đề) lên Google Drive của
+   tiệm, mở nó rồi chọn **Tệp → Lưu dưới dạng Google Trang tính**. Từ giờ dùng bản Google Trang tính đó.
+2. **Tệp → Chia sẻ → Công bố lên web**. Chọn trang tính **Bánh**, định dạng **Giá trị được phân tách bằng dấu phẩy
+   (.csv)**, bấm **Công bố**, sao chép link (dạng `https://docs.google.com/spreadsheets/d/e/…/pub?gid=…&output=csv`).
+   Làm lại y vậy với trang tính **Chủ đề** để có link thứ hai.
+3. Dán link Bánh vào `sheetCsvUrl`, link Chủ đề vào `themesCsvUrl` trong `apps/web/src/scripts/bakery/config.ts`, rồi
+   build và đưa web lên như thường. Bỏ trống `themesCsvUrl` thì web dùng 15 chủ đề có sẵn.
 
 Từ đó mỗi lần sửa sheet, web hiện bản mới sau vài phút (Google cập nhật bản công bố khoảng 5 phút một lần).
 
-## Các cột
+## Trang tính Chủ đề
+
+Mỗi dòng một chủ đề. Thứ tự dòng là thứ tự trên web: 4 dòng đầu hiện ở "Hay tìm", 8 dòng đầu thành ô chủ đề ở mẫu Ấm áp,
+6 dòng đầu ở mẫu Tinh tế. Thêm một dòng (ví dụ "Hello Kitty") là có chủ đề mới; xoá dòng là bỏ chủ đề.
+
+| Cột        | Bắt buộc | Viết thế nào                                                                                                               |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Tên        | có       | Tên chủ đề hiện trên web, không trùng                                                                                      |
+| Biểu tượng |          | Một emoji: 🐱, 🦖… Bỏ trống thì dùng 🎂                                                                                    |
+| Từ khoá    |          | Chữ khách hay gõ khi tìm, cách nhau bằng dấu phẩy: `meo, kitty, sanrio`                                                    |
+| Ảnh        |          | Ảnh bìa cho ô chủ đề (link `https://` hoặc link chia sẻ Google Drive). Bỏ trống thì lấy ảnh của bánh đầu tiên thuộc chủ đề |
+
+Đổi tên một chủ đề thì nhớ sửa luôn tên đó ở cột Chủ đề của các bánh.
+
+## Trang tính Bánh
 
 Tên cột viết có dấu hay không đều được, thứ tự cột không quan trọng. Dòng nào thiếu **Mã**, **Tên** hoặc **Giá** sẽ bị bỏ
 qua. Bánh ở dòng trên được xếp trước khi khách chọn "Phổ biến", nên đặt mẫu bán chạy lên đầu.
@@ -32,8 +48,8 @@ qua. Bánh ở dòng trên được xếp trước khi khách chọn "Phổ bi�
 | Ảnh      |          | Link ảnh bánh (bắt đầu bằng `https://`). Ảnh trên Google Drive: chia sẻ "Bất kỳ ai có đường liên kết" rồi dán link chia sẻ |
 | Ghi chú  |          | Lời tiệm muốn nói riêng về mẫu này, hiện trong cửa sổ chi tiết bánh                                                        |
 
-Chủ đề, dịp, kiểu… phải viết đúng tên trong danh sách trên (không cần dấu). Muốn thêm chủ đề mới (ví dụ "Hello Kitty")
-thì nhờ người làm web thêm vào `FACETS` trong `catalog.ts`, vì mỗi chủ đề có biểu tượng và từ khoá tìm kiếm riêng.
+Chủ đề phải viết đúng tên trong trang tính Chủ đề; dành cho, dịp, kiểu viết đúng tên trong bảng trên (không cần dấu).
+Tên viết sai bị bỏ qua, bánh vẫn hiện nhưng không nằm trong chủ đề đó.
 
 ## Liên hệ
 

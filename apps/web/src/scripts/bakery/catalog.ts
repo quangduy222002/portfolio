@@ -13,6 +13,8 @@ export interface Option {
   icon?: string;
   /** Extra words customers type for this option ("elsa", "dino"); they only feed search. */
   keywords?: string;
+  /** Cover photo for a theme tile (from the shop's sheet). */
+  image?: string;
 }
 
 export interface Facet {
@@ -242,6 +244,11 @@ const indexOf = (list: Cake[]) =>
     }),
   );
 let haystack = indexOf(CAKES);
+
+/** Replace the themes (the shop's sheet). Call before setCakes: cakes are matched to themes by name. */
+export function setThemes(list: Option[]) {
+  facet('chu-de').options = list;
+}
 
 /** Replace the cakes on show (the shop's sheet) and rebuild the search index. */
 export function setCakes(list: Cake[]) {
