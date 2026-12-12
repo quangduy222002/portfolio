@@ -1,18 +1,18 @@
 # Graph Report - portfolio  (2026-12-12)
 
 ## Corpus Check
-- 146 files · ~196,358 words
+- 148 files · ~197,674 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 342 file(s) not represented in the graph (top: .glb 101, .mtl 91, .obj 91)
-- WARNING: 342 of 495 files seen (69%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 342 of 497 files seen (69%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1507 nodes · 3463 edges · 65 communities (60 shown, 5 thin omitted)
+- 1513 nodes · 3472 edges · 65 communities (59 shown, 6 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 132 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6277d9e2`
+- Built from commit: `e189281e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,13 +20,13 @@
 - store/package.json
 - lighting.ts
 - shopify.ts
-- studio/app.ts
+- SheetView
 - web/package.json
 - package.json
 - deploy
 - configurator.ts
 - three-core/package.json
-- ref_three
+- build.ts
 - compilerOptions
 - compilerOptions
 - web/tsconfig.json
@@ -51,17 +51,19 @@
 - box/studio.ts
 - detect.ts
 - am/index.astro
-- watch/model.ts
-- bakery/app.ts
+- studio/app.ts
+- drawing.ts
 - house.ts
 - furniture.ts
 - Learned floor plan understanding and floor-plan-to-model tools (state of the art, transferability, expected accuracy)
-- setupThree
-- editor2d.ts
+- precompile
+- nodeMap
 - sheet.ts
 - BaseLayout.astro
+- watch/stage.ts
+- src/textures.ts
 - smoke.spec.ts
-- watch/textures.ts
+- watch/model.ts
 - export.ts
 - watch/stage.ts
 - Combining vision-language models with geometric parsing for floor plan understanding
@@ -72,15 +74,13 @@
 - Để hình học đếm, để Claude đọc bản vẽ
 - import-packs.mjs
 - $
-- $
-- roomName
+- symbols.ts
 - ref_node_fs
-- tinh/index.astro
+- bakery/app.ts
 - record-demo.mjs
 - watch/index.astro
 - index.ts
 - Tiệm bánh: quản lý danh sách bánh bằng Google Sheet
-- Duy Q. — 3D portfolio & product demos
 
 ## God Nodes (most connected - your core abstractions)
 1. `startRoomcraft()` - 63 edges
@@ -88,7 +88,7 @@
 3. `PlanEditor` - 39 edges
 4. `Plan` - 37 edges
 5. `setupThree()` - 36 edges
-6. `mountCatalog()` - 30 edges
+6. `mountCatalog()` - 29 edges
 7. `RenderLoop` - 29 edges
 8. `Vec2` - 28 edges
 9. `$` - 28 edges
@@ -101,31 +101,27 @@
   CLAUDE.md → packages/three-core/src/loop.ts
 - `Layout` --references--> `ScrollDirector`  [INFERRED]
   CLAUDE.md → packages/three-core/src/scroll-director.ts
-- `Layout` --references--> `bakeStudio()`  [INFERRED]
-  CLAUDE.md → packages/three-core/src/environment.ts
-- `3D work: performance comes first` --references--> `getQuality()`  [INFERRED]
-  CLAUDE.md → packages/three-core/src/quality.ts
+- `Layout` --references--> `analyseSheet()`  [INFERRED]
+  CLAUDE.md → apps/web/src/scripts/room/ai.ts
+- `Layout` --references--> `reviewFloor()`  [INFERRED]
+  CLAUDE.md → apps/web/src/scripts/room/ai.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (65 total, 5 thin omitted)
+## Communities (65 total, 6 thin omitted)
 
 ### Community 0 - "store/package.json"
 Cohesion: 0.08
 Nodes (31): dependencies, @meridian/three-core@*, react@^18.3.1, react-dom@^18.3.1, react-router-dom@^6.30.6, @shopify/hydrogen-react@^2026.4.4, three@~0.187.0, devDependencies (+23 more)
 
 ### Community 1 - "lighting.ts"
-Cohesion: 0.10
-Nodes (9): Brain, FloorReview, RoomcraftApi, RoomcraftOptions, CustomDef, Selection, Plan, DesignStyle (+1 more)
+Cohesion: 0.12
+Nodes (7): Brain, FloorReview, RoomcraftApi, Selection, Drawing, Plan, Room
 
 ### Community 2 - "shopify.ts"
 Cohesion: 0.06
-Nodes (75): CartCtx, CartProvider(), Ctx, load(), save(), useCart(), COLORS, FIXTURE_COLLECTIONS (+67 more)
-
-### Community 3 - "studio/app.ts"
-Cohesion: 0.06
-Nodes (53): DrawingShot, count(), emptyPlan(), SheetHost, SheetView, Stage, startStudio(), withoutMasks() (+45 more)
+Nodes (75): CartCtx, CartProvider(), Ctx, load(), save(), useCart(), sized(), COLORS (+67 more)
 
 ### Community 4 - "web/package.json"
 Cohesion: 0.07
@@ -140,16 +136,16 @@ Cohesion: 0.06
 Nodes (34): name, runs-on, steps, concurrency, cancel-in-progress, group, environment, if (+26 more)
 
 ### Community 7 - "configurator.ts"
-Cohesion: 0.10
-Nodes (28): buildBackdrops(), ARMREST_PRICE, BASE_PRICE, ChairConfig, COLORS, FabricKey, FABRICS, FrameKey (+20 more)
+Cohesion: 0.13
+Nodes (25): buildBackdrops(), ARMREST_PRICE, BASE_PRICE, ChairConfig, COLORS, FabricKey, FABRICS, FrameKey (+17 more)
 
 ### Community 8 - "three-core/package.json"
 Cohesion: 0.13
 Nodes (17): description, devDependencies, @types/three@~0.187.0, typescript@~5.9.3, exports, ./math, ./support, three (+9 more)
 
-### Community 9 - "ref_three"
-Cohesion: 0.11
-Nodes (20): createFloorShadow(), createLightShafts(), gradientCanvas(), buildRoom(), Hotspot, mat(), rbox(), createDust() (+12 more)
+### Community 9 - "build.ts"
+Cohesion: 0.24
+Nodes (12): createFloorShadow(), createLightShafts(), gradientCanvas(), buildRoom(), Hotspot, mat(), rbox(), createDust() (+4 more)
 
 ### Community 10 - "compilerOptions"
 Cohesion: 0.15
@@ -172,7 +168,7 @@ Cohesion: 0.33
 Nodes (5): overrides, plugins, printWidth, singleQuote, trailingComma
 
 ### Community 15 - "bakery/app.ts"
-Cohesion: 0.21
+Cohesion: 0.20
 Nodes (16): esc(), mountCatalog(), clear(), hideSuggest(), openCake(), renderFacets(), renderSuggest(), set() (+8 more)
 
 ### Community 18 - "4. Danh sách cảnh (bản chính ~88 giây)"
@@ -184,8 +180,8 @@ Cohesion: 0.29
 Nodes (3): Props, Project, withBase()
 
 ### Community 20 - "assembly/app.ts"
-Cohesion: 0.06
-Nodes (55): AiContext, AiMove, AiStep, generateStep(), Place, PLACES, schema(), systemPrompt() (+47 more)
+Cohesion: 0.05
+Nodes (59): AiContext, AiMove, AiStep, generateStep(), Place, PLACES, schema(), systemPrompt() (+51 more)
 
 ### Community 21 - "tattoo/index.astro"
 Cohesion: 0.12
@@ -197,15 +193,15 @@ Nodes (7): Props, projects, services, stack, steps, UPWORK_URL, rail
 
 ### Community 23 - "PlanEditor"
 Cohesion: 0.13
-Nodes (7): EditorHost, paintStair(), PlanEditor, WallView, PlanNode, Vec2, Solid
+Nodes (7): RoomcraftOptions, EditorHost, paintStair(), PlanEditor, WallView, tidy(), Vec2
 
 ### Community 25 - "Geometric / rule-based algorithms for parsing vector floor plans (PDF/DXF segments + text) into walls, openings and rooms"
 Cohesion: 0.05
 Nodes (36): 1. Wall detection (parallel-line pairing, skeletons, hatch/stroke/layer features, merging, junctions), 2. Openings (door arcs/leaves, windows, gap closing), 3. Room segmentation (noding, planar graph, face extraction, filtering, labels), 4. Annotation separation (dimensions, grids, leaders, hatches, title block, setbacks, furniture), 5. Scale inference, 6. Multi-plan sheets, alignment between floors, rotation, 7. Robustness, performance and evaluation, Cited Findings (+28 more)
 
 ### Community 26 - "room/app.ts"
-Cohesion: 0.12
-Nodes (38): DrawingReading, esc(), HINTS, rovingToolbar(), startRoomcraft(), renderInspector(), structural(), customId() (+30 more)
+Cohesion: 0.08
+Nodes (50): DrawingReading, esc(), HINTS, rovingToolbar(), startRoomcraft(), renderInspector(), structural(), DEFAULT_STYLE (+42 more)
 
 ### Community 27 - "Architectural floor plan drawing conventions for automatic parsing (Vietnamese residential focus)"
 Cohesion: 0.06
@@ -213,59 +209,59 @@ Nodes (31): Architectural floor plan drawing conventions for automatic parsing (
 
 ### Community 28 - "room/ai.ts"
 Cohesion: 0.05
-Nodes (54): hostClaude(), HostDownloads, hostDownloads(), HostError, hostFailure(), HostSample, hostUse(), saveFile() (+46 more)
+Nodes (57): hostClaude(), HostDownloads, hostDownloads(), HostError, hostFailure(), HostSample, hostUse(), saveFile() (+49 more)
 
 ### Community 29 - "techdraw.ts"
-Cohesion: 0.21
-Nodes (25): Arc, Seg, add(), arc(), axisLetter(), Chain, cluster(), dedupe() (+17 more)
+Cohesion: 0.22
+Nodes (24): Seg, add(), arc(), axisLetter(), Chain, cluster(), dedupe(), dimChain() (+16 more)
 
 ### Community 30 - "studio/index.astro"
 Cohesion: 0.21
 Nodes (4): Props, gl, gl, hasWebGL()
 
 ### Community 31 - "plan.ts"
-Cohesion: 0.20
-Nodes (17): addStorey(), ceilingOpenings(), centroidOf(), emptyFloor(), findRooms(), fitIntoRooms(), floorOnly(), floorOpenings() (+9 more)
+Cohesion: 0.10
+Nodes (36): OPENING_WIDTH, Tool, BUMP, skirtingGeos, ceilingOpenings(), DOOR_HEIGHT, fitIntoRooms(), FloorOpening (+28 more)
 
 ### Community 32 - "box/studio.ts"
-Cohesion: 0.13
-Nodes (17): createDieline(), rebuild(), toVec(), createPallet(), PALLET, PalletPlan, DISCOUNT, MaterialKey (+9 more)
+Cohesion: 0.10
+Nodes (24): usd(), createDieline(), rebuild(), toVec(), createPallet(), PALLET, PalletPlan, DISCOUNT (+16 more)
 
 ### Community 33 - "detect.ts"
 Cohesion: 0.16
-Nodes (24): addDoorAt(), addPartition(), nodeAt(), splitWall(), uid(), Chord, closeDangles(), curvedBuiltIn() (+16 more)
+Nodes (20): Chord, closeDangles(), curvedBuiltIn(), curvedWalls(), DetectResult, detectWalls(), doorsBetweenEnds(), dropHuggingWalls() (+12 more)
 
 ### Community 34 - "am/index.astro"
-Cohesion: 0.11
-Nodes (15): cat, hero, themes, ticker, base, designs, optionCount, cakeArt() (+7 more)
+Cohesion: 0.10
+Nodes (12): cat, hero, themes, ticker, name, base, designs, optionCount (+4 more)
 
-### Community 35 - "watch/model.ts"
-Cohesion: 0.29
-Nodes (10): buildWatch(), createInk(), createMaterials(), dauphine(), ExplodedPart, gearShape(), lathe(), sweptStrap() (+2 more)
+### Community 35 - "studio/app.ts"
+Cohesion: 0.18
+Nodes (21): DrawingShot, count(), emptyPlan(), Stage, startStudio(), withoutMasks(), Drawing, inRegion() (+13 more)
 
-### Community 36 - "bakery/app.ts"
-Cohesion: 0.50
-Nodes (4): Options, FacetId, Sort, State
+### Community 36 - "drawing.ts"
+Cohesion: 0.19
+Nodes (17): BlockRef, boundsOf(), markArcRuns(), markPolylineArcs(), scaleFromDimensions(), segLen(), Segment, Text (+9 more)
 
 ### Community 37 - "house.ts"
 Cohesion: 0.09
-Nodes (18): WALLS, setFixtureGlow(), BUMP, House, metreUVs(), openingOutline(), skirtingGeo(), skirtingGeos (+10 more)
+Nodes (13): setupThree(), onModelLoaded(), setFixtureGlow(), House, metreUVs(), openingOutline(), skirtingGeo(), createLook() (+5 more)
 
 ### Community 38 - "furniture.ts"
-Cohesion: 0.07
-Nodes (45): DEFAULT_STYLE, Finish, FurnitureDef, GROUPS, ROOM_DEFAULTS, Add, artwork(), Build (+37 more)
+Cohesion: 0.09
+Nodes (39): Add, artwork(), Build, buildCustom(), builders, buildFurniture(), buildModel(), buildPiece() (+31 more)
 
 ### Community 39 - "Learned floor plan understanding and floor-plan-to-model tools (state of the art, transferability, expected accuracy)"
 Cohesion: 0.06
 Nodes (31): Cited findings, Cited findings, Cited findings, Cited findings, Cited findings, Cited findings, Commercial products and their approach (what they ask the user, how they handle errors), Datasets and models: input, output, reported metrics, licence, browser feasibility (+23 more)
 
-### Community 40 - "setupThree"
-Cohesion: 0.22
-Nodes (7): setupThree(), onModelLoaded(), createLook(), DOOR_HEIGHT, solidsOf(), Walker, walkStart()
+### Community 40 - "precompile"
+Cohesion: 0.14
+Nodes (9): BACKDROP, Look, detectTier(), gpuName(), PRESETS, Quality, Tier, precompile() (+1 more)
 
-### Community 41 - "editor2d.ts"
-Cohesion: 0.19
-Nodes (15): FLOORS, FURNITURE, OPENING_WIDTH, Tool, closestOnSegment(), nearestWall(), nodeMap(), Opening (+7 more)
+### Community 41 - "nodeMap"
+Cohesion: 0.36
+Nodes (11): addDoorAt(), addPartition(), closestOnSegment(), nearestWall(), nodeAt(), nodeMap(), snapToWall(), splitWall() (+3 more)
 
 ### Community 42 - "sheet.ts"
 Cohesion: 0.22
@@ -275,21 +271,29 @@ Nodes (14): fold(), Option, PALETTES, cakesFromCsv(), COLUMNS, imageUrl(), PALET
 Cohesion: 0.13
 Nodes (3): base, canonical, Props
 
+### Community 44 - "watch/stage.ts"
+Cohesion: 0.23
+Nodes (10): KEYS, Pose, ShotKey, SHOTS, startWatch(), damp(), lerp(), smoothstep() (+2 more)
+
+### Community 45 - "src/textures.ts"
+Cohesion: 0.18
+Nodes (12): 3D work: performance comes first, After finishing a change: ship it to `main`, Before starting any task: build the graphify graph, Checks, Layout, Project notes for Claude, canPaintInWorker(), exposeTextureWorker() (+4 more)
+
 ### Community 46 - "smoke.spec.ts"
 Cohesion: 0.25
 Nodes (3): Op, pages3d, V
 
-### Community 47 - "watch/textures.ts"
-Cohesion: 0.10
-Nodes (24): loadWatchTextures(), WatchTextures, brush, cotes, dial(), engrave, grain, perlage (+16 more)
+### Community 47 - "watch/model.ts"
+Cohesion: 0.11
+Nodes (23): buildWatch(), createInk(), createMaterials(), dauphine(), ExplodedPart, gearShape(), lathe(), sweptStrap() (+15 more)
 
 ### Community 48 - "export.ts"
-Cohesion: 0.18
-Nodes (16): add(), CRC, crc32(), Drawing, esc(), LAYERS, linework(), opening() (+8 more)
+Cohesion: 0.15
+Nodes (19): add(), Arc, CRC, crc32(), esc(), LAYERS, linework(), opening() (+11 more)
 
 ### Community 49 - "watch/stage.ts"
-Cohesion: 0.10
-Nodes (27): Hero3D(), sized(), Framing, NUMERIC, Pose, SECTION_OF, Shot, startRoom() (+19 more)
+Cohesion: 0.12
+Nodes (16): Hero3D(), Story(), Framing, NUMERIC, Pose, SECTION_OF, Shot, startRoom() (+8 more)
 
 ### Community 50 - "Combining vision-language models with geometric parsing for floor plan understanding"
 Cohesion: 0.07
@@ -300,8 +304,8 @@ Cohesion: 0.18
 Nodes (16): counts(), emptyState(), haystack, indexOf(), matches(), matchesQuery(), Palette, priceBand() (+8 more)
 
 ### Community 56 - "vui/index.astro"
-Cohesion: 0.24
-Nodes (7): cat, confetti(), dots, icons, next(), show(), steps
+Cohesion: 0.16
+Nodes (10): Props, cat, confetti(), dots, icons, next(), show(), steps (+2 more)
 
 ### Community 57 - "Để hình học đếm, để Claude đọc bản vẽ"
 Cohesion: 0.25
@@ -312,24 +316,20 @@ Cohesion: 0.18
 Nodes (7): add(), classify(), entries, [kenneyDir, quatDir], kOut, qOut, root
 
 ### Community 62 - "$"
-Cohesion: 0.14
-Nodes (16): BASE_PRICE, CaseKey, CaseOption, CASES, Config, DialKey, DialOption, DIALS (+8 more)
+Cohesion: 0.11
+Nodes (24): $, announce(), initCursor(), initRail(), liveRegion, toast(), setErasing(), BASE_PRICE (+16 more)
 
-### Community 63 - "$"
-Cohesion: 0.29
-Nodes (10): $, announce(), initCursor(), initRail(), liveRegion, toast(), usd(), refresh() (+2 more)
-
-### Community 64 - "roomName"
-Cohesion: 0.23
-Nodes (12): AUTO, BACK, designLighting(), edgeDistance(), kelvinColor(), pointInPoly(), roomName(), tidy() (+4 more)
+### Community 64 - "symbols.ts"
+Cohesion: 0.15
+Nodes (17): fold(), labelOf(), LABELS, nameRooms(), Box, findSymbols(), fold(), FoundSymbol (+9 more)
 
 ### Community 65 - "ref_node_fs"
 Cohesion: 0.20
 Nodes (5): budgets, files, walk(), PORT, TYPES
 
-### Community 66 - "tinh/index.astro"
-Cohesion: 0.24
-Nodes (6): Props, cat, featured, popular, cakeById(), SHOP
+### Community 66 - "bakery/app.ts"
+Cohesion: 0.19
+Nodes (11): cat, featured, popular, Options, cakeArt(), tier(), Cake, cakeById() (+3 more)
 
 ### Community 67 - "record-demo.mjs"
 Cohesion: 0.20
@@ -340,36 +340,32 @@ Cohesion: 0.29
 Nodes (5): initStickyNav(), initReveals(), chapters, configurator, gauges
 
 ### Community 71 - "index.ts"
-Cohesion: 0.15
-Nodes (15): assemblySpecs(), AssemblyTexture, paintMesh(), boxSpecs(), BoxTexture, chairSpecs(), noise(), noise() (+7 more)
+Cohesion: 0.18
+Nodes (11): boxSpecs(), chairSpecs(), noise(), noise(), roomSpecs(), TILE_METRES, FrameCallback, LoopOptions (+3 more)
 
 ### Community 72 - "Tiệm bánh: quản lý danh sách bánh bằng Google Sheet"
 Cohesion: 0.33
 Nodes (5): Cài đặt một lần, Liên hệ, Tiệm bánh: quản lý danh sách bánh bằng Google Sheet, Trang tính Bánh, Trang tính Chủ đề
 
-### Community 73 - "Duy Q. — 3D portfolio & product demos"
-Cohesion: 0.50
-Nodes (3): Develop, Duy Q. — 3D portfolio & product demos, Stack
-
 ## Knowledge Gaps
-- **2 isolated node(s):** `RFC-4180`, `astro/tsconfigs/strict`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 534 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 isolated node(s):** `astro/tsconfigs/strict`, `RFC-4180`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 538 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `$` connect `$` to `box/studio.ts`, `studio/app.ts`, `watch/index.astro`, `configurator.ts`, `setupThree`, `assembly/app.ts`, `pages/index.astro`, `room/app.ts`, `$`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `$` connect `$` to `box/studio.ts`, `studio/app.ts`, `watch/index.astro`, `house.ts`, `configurator.ts`, `assembly/app.ts`, `pages/index.astro`, `room/app.ts`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `startRoomcraft()` (e.g. with `.deleteSelection()` and `.draw()`) actually correct?**
   _`startRoomcraft()` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-4180`, `astro/tsconfigs/strict` to the rest of the system?**
+- **What connects `astro/tsconfigs/strict`, `RFC-4180` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `store/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.0766488413547237 - nodes in this community are weakly interconnected._
 - **Why does `@playwright/test` connect `package.json` to `sheet.ts`, `record-demo.mjs`, `smoke.spec.ts`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `startStudio()` (e.g. with `.cancelCalibration()` and `.draw()`) actually correct?**
   _`startStudio()` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `lighting.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10476190476190476 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12280701754385964 - nodes in this community are weakly interconnected._

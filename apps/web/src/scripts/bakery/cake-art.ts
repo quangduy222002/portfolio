@@ -34,6 +34,10 @@ function tier(cx: number, base: number, w: number, h: number, c: Cake['palette']
 }
 
 export function cakeArt(cake: Cake, label = cake.name, { dark = false } = {}) {
+  const attr = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  // A cake with a photo shows the photo; the drawing is the stand-in until the shop has one.
+  if (cake.image)
+    return `<img class="bk-photo" src="${attr(cake.image)}" alt="${attr(label)}" loading="lazy" decoding="async">`;
   const p = cake.palette;
   const drip = cake.kieu === 'kem-tuoi' || cake.kieu === 'mousse';
   let body = '';

@@ -45,11 +45,7 @@ const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 export function mountCatalog(opts: Options = {}) {
   const arts = new Map<string, string>();
-  const draw = (c: Cake) =>
-    c.image
-      ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`
-      : cakeArt(c, c.name, opts);
-  const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, draw(c)).get(c.id)!;
+  const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, cakeArt(c, c.name, opts)).get(c.id)!;
   const ids = opts.facets ?? FACETS.map((f) => f.id);
   const linked = new URLSearchParams(location.search); // kept: a link may name a theme that only the sheet has
   const state: State = readState(linked);
@@ -451,7 +447,7 @@ export function mountCatalog(opts: Options = {}) {
     /** A theme's cover: its own photo, else the photo or drawing of its first cake. */
     cover(themeId: string) {
       const img = option('chu-de', themeId)?.image;
-      if (img) return `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`;
+      if (img) return `<img class="bk-photo" src="${esc(img)}" alt="" loading="lazy" decoding="async">`;
       const c = CAKES.find((x) => x['chu-de'].includes(themeId));
       return c ? art(c) : '';
     },

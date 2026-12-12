@@ -1,0 +1,39 @@
+---
+// Credits for the sample cake photos (openly licensed, mostly CC BY, which asks for the author and licence).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/bakery/base.css';
+import { CAKES, SHOP } from '../../../scripts/bakery/catalog';
+import credits from '../../../scripts/bakery/photo-credits.json';
+
+const name = Object.fromEntries(CAKES.map((c) => [c.id, c.name]));
+const licence = (l: string, v: string) => (l === 'cc0' ? 'CC0' : `CC ${l.toUpperCase()} ${v}`);
+const deed = (l: string, v: string) =>
+  l === 'cc0'
+    ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+    : `https://creativecommons.org/licenses/${l}/${v}/`;
+---
+
+<BaseLayout
+  title={`${SHOP.name}: nguồn ảnh minh hoạ`}
+  description="Nguồn và giấy phép của các ảnh bánh minh hoạ trong bản demo."
+  themeColor="#f6efe4"
+  bodyClass="bk bk-index"
+  lang="vi"
+>
+  <main class="ix">
+    <h1>Nguồn ảnh minh hoạ</h1>
+    <p class="ix-lede">
+      Ảnh bánh trong bản demo là ảnh có giấy phép mở (Creative Commons) từ Flickr và Wikimedia, tìm qua Openverse, đã
+      thu nhỏ và cắt khung. Ảnh không phải sản phẩm của tiệm; bản thật dùng ảnh của tiệm.
+    </p>
+    <ul class="ix-credits">
+      {credits.map((c) => (
+        <li>
+          <b>{name[c.id]}</b>: <a href={c.foreign_landing_url}>“{c.title}”</a>
+          {c.creator && <> của {c.creator_url ? <a href={c.creator_url}>{c.creator}</a> : c.creator}</>},{' '}
+          <a href={deed(c.license, c.license_version)}>{licence(c.license, c.license_version)}</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

@@ -190,7 +190,7 @@ body.bk.bk-am {
 .am-hero-cake:nth-child(3) {
   animation-delay: 400ms, 2.8s;
 }
-.am-hero-cake svg {
+.am-hero-cake :is(svg, img) {
   width: 100%;
   height: 100%;
 }
@@ -273,13 +273,13 @@ body.bk.bk-am {
   border-radius: var(--radius);
   overflow: hidden;
 }
-.am-tile-art svg {
+.am-tile-art :is(svg, img) {
   width: 100%;
   height: 100%;
   transition: transform 400ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .am-themes a:hover .am-tile-art svg {
+  .am-themes a:hover .am-tile-art :is(svg, img) {
     transform: scale(1.05);
   }
 }

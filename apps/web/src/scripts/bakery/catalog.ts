@@ -208,10 +208,15 @@ const ROWS: Row[] = [
 const split = (s: string) => s.split(' ').filter(Boolean);
 
 /** The cakes on show: the samples below until the shop's sheet loads (setCakes). */
+/** Sample photos (openly licensed, credited in /tiem-banh/anh/); the shop's sheet brings its own. */
+const PHOTOS = `${import.meta.env?.BASE_URL?.replace(/\/?$/, '/') ?? '/'}tiem-banh/anh/`;
+
 export let CAKES: Cake[] = ROWS.map(([name, themes, who, when, kieu, price, tiers = 1, pal = 'cream'], i) => {
   const chuDe = split(themes);
+  const id = `M${String(i + 1).padStart(3, '0')}`;
   return {
-    id: `M${String(i + 1).padStart(3, '0')}`,
+    id,
+    image: `${PHOTOS}${id.toLowerCase()}.jpg`,
     name,
     'chu-de': chuDe,
     'cho-ai': split(who),
