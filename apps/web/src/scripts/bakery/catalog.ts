@@ -44,7 +44,7 @@ export interface Cake {
   popular: number;
 }
 
-export const SHOP = { name: 'Tiệm Bánh Mây', area: 'Long Biên, Hà Nội' };
+export const SHOP = { name: 'Tiệm Bánh Mây' };
 
 const PALETTES: Record<string, Palette> = {
   pink: { bg: '#fde4ea', cake: '#f6b3c4', cream: '#fff6f8', accent: '#e0567a' },

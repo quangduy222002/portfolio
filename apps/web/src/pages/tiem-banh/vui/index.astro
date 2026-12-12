@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import '../../../styles/bakery.css';
+import '@fontsource-variable/nunito/wght.css';
+import '../../../styles/bakery/base.css';
+import '../../../styles/bakery/vui.css';
 import { SHOP, facet } from '../../../scripts/bakery/catalog';
 
-// Mẫu 2 "Tươi vui": made for phones. Three tap-only questions (cho ai, dịp gì, bao nhiêu tiền) narrow the album the
+// "Tươi vui": a playful bakery site made for phones. Three tap-only questions (cho ai, dịp gì, bao nhiêu tiền) narrow the album the
 // way a shop assistant would, then theme chips refine it.
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const steps = [
   { facet: 'cho-ai', q: 'Bánh dành cho ai?' },
   { facet: 'dip', q: 'Dịp gì vậy?' },
@@ -16,8 +17,8 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
 
 <BaseLayout
   title={`${SHOP.name}: 3 câu hỏi là ra bánh`}
-  description="Trả lời 3 câu hỏi, xem ngay những mẫu bánh hợp với bạn. Bản demo mẫu 2."
-  themeColor="#fff4f1"
+  description="Trả lời 3 câu hỏi, xem ngay những mẫu bánh kem hợp với bạn rồi nhắn tiệm đặt bánh."
+  themeColor="#fff6df"
   bodyClass="bk bk-vui"
   lang="vi"
 >
@@ -26,14 +27,21 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
   </a>
   <header class="vui-top">
     <a class="vui-brand" href="#top">
-      <span aria-hidden="true">🧁</span> {SHOP.name}
+      <span aria-hidden="true">🧁</span>
+      {SHOP.name}
     </a>
-    <a class="vui-other" href={`${base}tiem-banh/`}>
-      Mẫu khác
-    </a>
+    <nav aria-label="Trong trang">
+      <a href="#ket-qua">Xem bánh</a>
+    </nav>
   </header>
 
   <section id="top" class="vui-finder" aria-labelledby="vui-title">
+    <div class="vui-stickers" aria-hidden="true">
+      <span>🍓</span>
+      <span>🎂</span>
+      <span>🦄</span>
+      <span>⭐</span>
+    </div>
     <h1 id="vui-title">
       Tìm bánh trong <span>3 câu hỏi</span>
     </h1>
@@ -71,38 +79,47 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
     ))}
   </section>
 
-  <main id="ket-qua" class="vui-results" aria-labelledby="vui-results-title">
-    <div class="vui-bar">
-      <h2 id="vui-results-title">
-        Bánh hợp với bạn <span class="bk-count" data-bk-count aria-live="polite"></span>
-      </h2>
-      <form class="vui-search" role="search">
-        <label class="sr-only" for="vui-q">
-          Tìm theo tên hoặc nhân vật
-        </label>
-        <input
-          id="vui-q"
-          type="search"
-          placeholder="🔍 Tìm: khủng long, elsa, bento…"
-          autocomplete="off"
-          enterkeyhint="search"
-          data-bk-search
-        />
-      </form>
-      <div class="vui-chips" data-bk-facets></div>
-      <div class="bk-active" data-bk-active></div>
-    </div>
-    <ul class="bk-grid" data-bk-grid></ul>
-    <button type="button" class="vui-restart bk-btn bk-btn-ghost" data-restart>
-      Làm lại 3 câu hỏi
-    </button>
-  </main>
+  <svg class="vui-wave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true">
+    <path
+      d="M0 14 Q 50 0 100 14 T 200 14 T 300 14 T 400 14 T 500 14 T 600 14 T 700 14 T 800 14 T 900 14 T 1000 14 T 1100 14 T 1200 14 V28 H0Z"
+      fill="color-mix(in srgb, #c3b2ff 35%, #fff6df)"
+      stroke="currentColor"
+      stroke-width="2.5"
+    ></path>
+  </svg>
+  <div class="vui-results-wrap">
+    <main id="ket-qua" class="vui-results" aria-labelledby="vui-results-title">
+      <div class="vui-bar">
+        <h2 id="vui-results-title">
+          Bánh hợp với bạn <span class="bk-count" data-bk-count aria-live="polite"></span>
+        </h2>
+        <form class="vui-search" role="search">
+          <label class="sr-only" for="vui-q">
+            Tìm theo tên hoặc nhân vật
+          </label>
+          <input
+            id="vui-q"
+            type="search"
+            placeholder="🔍 Tìm: khủng long, elsa, bento…"
+            autocomplete="off"
+            enterkeyhint="search"
+            data-bk-search
+          />
+        </form>
+        <div class="vui-chips" data-bk-facets></div>
+        <div class="bk-active" data-bk-active></div>
+      </div>
+      <ul class="bk-grid" data-bk-grid></ul>
+      <button type="button" class="vui-restart bk-btn bk-btn-ghost" data-restart>
+        Làm lại 3 câu hỏi
+      </button>
+    </main>
+  </div>
 
   <footer class="vui-foot">
-    <p>
-      {SHOP.name} · {SHOP.area}
-    </p>
-    <p class="bk-demo-note">Bản demo: tên tiệm, mẫu bánh và hình minh hoạ đều là dữ liệu mẫu.</p>
+    <strong>{SHOP.name}</strong>
+    <p>Mở cửa 8:00 – 21:00 mỗi ngày · Nhận đặt trước ít nhất 1 ngày</p>
+    <p>© 2026 {SHOP.name}</p>
   </footer>
 
   <script>
@@ -122,9 +139,38 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
       // Keyboard users land on the next question; never on first load.
       if (focus) steps[at]!.querySelector<HTMLButtonElement>('.vui-choice')?.focus({ preventScroll: true });
     }
-    function next() {
+    // A little burst from the last answer: rare (once per finder run), so it can afford some fun.
+    function confetti(from: Element) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const r = from.getBoundingClientRect();
+      const bits = ['🎉', '✨', '🍓', '🎈', '💖', '⭐'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'vui-confetti';
+        el.textContent = bits[i % bits.length]!;
+        el.style.left = `${r.left + r.width / 2}px`;
+        el.style.top = `${r.top + r.height / 2}px`;
+        document.body.append(el);
+        const a = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+        const d = 70 + Math.random() * 90;
+        el.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(0.6)', opacity: 1 },
+            {
+              transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 40}px)) scale(1) rotate(${Math.random() * 120 - 60}deg)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 900, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+        ).onfinish = () => el.remove();
+      }
+    }
+    function next(from?: Element) {
       if (at < steps.length - 1) show(at + 1);
-      else results.scrollIntoView({ behavior: 'smooth' });
+      else {
+        if (from) confetti(from);
+        window.setTimeout(() => results.scrollIntoView({ behavior: 'smooth' }), 350);
+      }
     }
 
     document.querySelector('.vui-finder')!.addEventListener('click', (e) => {
@@ -133,7 +179,7 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
       if (choice) {
         // One answer per question: picking again replaces it.
         cat.set(choice.dataset.facet as FacetId, [choice.dataset.value!]);
-        next();
+        next(choice);
       } else if (t.closest('[data-skip]')) {
         cat.set(steps[at]!.querySelector<HTMLElement>('.vui-choice')!.dataset.facet as FacetId, []);
         next();

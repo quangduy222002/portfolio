@@ -1,13 +1,20 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '@fontsource-variable/playfair-display/wght.css';
-import '../../../styles/bakery.css';
+import '../../../styles/bakery/base.css';
+import '../../../styles/bakery/am.css';
 import { CAKES, SHOP, facet } from '../../../scripts/bakery/catalog';
 import { cakeArt } from '../../../scripts/bakery/cake-art';
 
-// Mẫu 1 "Ấm áp": a warm, café-like page. Search in the hero, the most-asked themes as photo tiles, then the full album
+// "Ấm áp": a warm, café-like bakery site. Search in the hero, the most-asked themes as photo tiles, then the full album
 // with filters down the side (a drawer on phones).
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ticker = [
+  'Bánh kem tươi làm mỗi ngày',
+  'Vẽ theo nhân vật bé thích',
+  'Nhận đặt trước 1 ngày',
+  'Giao bánh tận nơi trong thành phố',
+  'Tặng nến và thiệp chúc mừng',
+];
 const themes = facet('chu-de').options.slice(0, 8);
 const coverOf = (theme: string) => CAKES.find((c) => c['chu-de'][0] === theme) ?? CAKES[0]!;
 const countOf = (theme: string) => CAKES.filter((c) => c['chu-de'].includes(theme)).length;
@@ -16,7 +23,7 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
 
 <BaseLayout
   title={`${SHOP.name}: tìm bánh sinh nhật theo chủ đề`}
-  description="Chọn chủ đề bé thích, lọc theo dịp và ngân sách, gửi mã bánh cho tiệm. Bản demo mẫu 1."
+  description="Bánh kem sinh nhật theo chủ đề bé thích. Lọc theo dịp và ngân sách, gửi mã bánh cho tiệm để đặt."
   themeColor="#f6efe4"
   bodyClass="bk bk-am"
   lang="vi"
@@ -26,15 +33,25 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
   </a>
   <header class="am-top">
     <a class="am-brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="#b9583a"></circle>
+        <path
+          d="M9 18h14l-2 7H11zM10 17c0-4 3-6 6-6s6 2 6 6"
+          fill="none"
+          stroke="#fff"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        ></path>
+        <circle cx="16" cy="8.5" r="1.6" fill="#fff"></circle>
+      </svg>
       {SHOP.name}
-      <span>{SHOP.area}</span>
     </a>
     <nav aria-label="Trong trang">
       <a href="#chu-de">Chủ đề</a>
       <a href="#album">Album</a>
       <a href="#dat-banh">Cách đặt</a>
-      <a class="bk-btn bk-btn-sm" href={`${base}tiem-banh/`}>
-        Xem mẫu khác
+      <a class="bk-btn" href="#dat-banh">
+        Đặt bánh
       </a>
     </nav>
   </header>
@@ -82,12 +99,20 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
     </div>
   </section>
 
+  <div class="am-ticker" aria-hidden="true">
+    <div>
+      {[...ticker, ...ticker].map((t) => (
+        <span>{t}</span>
+      ))}
+    </div>
+  </div>
+
   <main>
     <section id="chu-de" class="am-themes" aria-labelledby="am-themes-title">
       <h2 id="am-themes-title">Chủ đề được hỏi nhiều</h2>
       <ul>
         {themes.map((t) => (
-          <li>
+          <li data-rv="up">
             <a href={`?chu-de=${t.id}#album`} data-bk-set={`chu-de:${t.id}`} data-bk-scroll="#album">
               <span class="am-tile-art" set:html={cakeArt(coverOf(t.id), '')} />
               <span class="am-tile-name">{t.label}</span>
@@ -135,13 +160,13 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
     <section id="dat-banh" class="am-steps" aria-labelledby="am-steps-title">
       <h2 id="am-steps-title">Đặt bánh trong 3 bước</h2>
       <ol>
-        <li>
+        <li data-rv="up">
           <strong>Chọn mẫu</strong> theo chủ đề, dịp và ngân sách.
         </li>
-        <li>
+        <li data-rv="up">
           <strong>Gửi mã bánh</strong> qua Zalo hoặc Messenger, tin nhắn đã soạn sẵn.
         </li>
-        <li>
+        <li data-rv="up">
           <strong>Chốt chi tiết</strong>: size, chữ trên bánh, giờ nhận. Tiệm báo giá ngay.
         </li>
       </ol>
@@ -149,14 +174,15 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
   </main>
 
   <footer class="am-foot">
-    <p>
-      {SHOP.name} · {SHOP.area}
-    </p>
-    <p class="bk-demo-note">Bản demo: tên tiệm, mẫu bánh và hình minh hoạ đều là dữ liệu mẫu.</p>
+    <strong>{SHOP.name}</strong>
+    <p>Mở cửa 8:00 – 21:00 mỗi ngày · Nhận đặt trước ít nhất 1 ngày</p>
+    <p>© 2026 {SHOP.name}</p>
   </footer>
 
   <script>
     import { mountCatalog } from '../../../scripts/bakery/app';
+    import { initReveals } from '../../../lib/dom/reveal';
     mountCatalog();
+    initReveals();
   </script>
 </BaseLayout>

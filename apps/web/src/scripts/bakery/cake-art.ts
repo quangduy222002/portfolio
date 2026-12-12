@@ -33,7 +33,7 @@ function tier(cx: number, base: number, w: number, h: number, c: Cake['palette']
   </g>`;
 }
 
-export function cakeArt(cake: Cake, label = cake.name) {
+export function cakeArt(cake: Cake, label = cake.name, { dark = false } = {}) {
   const p = cake.palette;
   const drip = cake.kieu === 'kem-tuoi' || cake.kieu === 'mousse';
   let body = '';
@@ -86,10 +86,19 @@ export function cakeArt(cake: Cake, label = cake.name) {
   }
   // slice: in a non-square frame the background fills it and the cake stays centred.
   return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label.replace(/"/g, '&quot;')}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="200" height="200" fill="${p.bg}"/>
+    ${
+      dark
+        ? // Dark studio: a soft pool of the cake's own colour behind it, a dark marble plate.
+          `<defs><radialGradient id="glow-${cake.id}"><stop offset="0" stop-color="${p.bg}" stop-opacity=".34"/><stop offset="1" stop-color="${p.bg}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="200" height="200" fill="#1c1815"/>
+    <circle cx="100" cy="110" r="96" fill="url(#glow-${cake.id})"/>
+    <ellipse cx="100" cy="166" rx="84" ry="14" fill="#2c2621"/>
+    <ellipse cx="100" cy="166" rx="84" ry="14" fill="none" stroke="#c9a46a" stroke-opacity=".45"/>`
+        : `<rect width="200" height="200" fill="${p.bg}"/>
     <circle cx="100" cy="104" r="78" fill="#fff" opacity=".45"/>
     <ellipse cx="100" cy="166" rx="84" ry="14" fill="#fff"/>
-    <ellipse cx="100" cy="166" rx="84" ry="14" fill="none" stroke="#000" stroke-opacity=".06"/>
+    <ellipse cx="100" cy="166" rx="84" ry="14" fill="none" stroke="#000" stroke-opacity=".06"/>`
+    }
     ${body}${dots}
     <text x="100" y="${topY - 4}" text-anchor="middle" font-size="${cake.kieu === 'cupcake' ? 26 : 34}" dominant-baseline="auto">${cake.icon}</text>
   </svg>`;

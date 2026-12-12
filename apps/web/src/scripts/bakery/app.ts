@@ -34,14 +34,15 @@ export interface Options {
   facets?: FacetId[];
   /** Start every group folded (dropdown style). */
   collapsed?: boolean;
+  /** Cake pictures on a dark studio background (the dark design). */
+  dark?: boolean;
 }
 
 const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-const arts = new Map<string, string>();
-const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, cakeArt(c)).get(c.id)!;
-
 export function mountCatalog(opts: Options = {}) {
+  const arts = new Map<string, string>();
+  const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, cakeArt(c, c.name, opts)).get(c.id)!;
   const ids = opts.facets ?? FACETS.map((f) => f.id);
   const state: State = readState(new URLSearchParams(location.search));
   const listeners: ((s: State) => void)[] = [];
@@ -118,7 +119,8 @@ export function mountCatalog(opts: Options = {}) {
     state.q = search.value;
     renderSuggest();
     window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(update, 120);
+    // Typing re-renders without the card entrance: motion on every keystroke would be noise.
+    searchTimer = window.setTimeout(() => update(false), 120);
   });
   let searchTimer = 0;
   if (search) search.value = state.q;
@@ -200,12 +202,13 @@ export function mountCatalog(opts: Options = {}) {
   });
 
   // ---------- render ----------
-  function update() {
+  function update(animate = true) {
     const list = results(state);
+    grid.toggleAttribute('data-enter', animate);
     grid.innerHTML = list.length
       ? list
           .map(
-            (c) => `<li><button type="button" class="bk-card" data-cake="${c.id}">
+            (c, i) => `<li style="--i:${Math.min(i, 11)}"><button type="button" class="bk-card" data-cake="${c.id}">
               <span class="bk-art">${art(c)}</span>
               <span class="bk-meta"><span class="bk-code">${c.id}</span><span class="bk-name">${esc(c.name)}</span><span class="bk-price">${priceLabel(c)}</span></span>
             </button></li>`,
@@ -328,13 +331,13 @@ export function mountCatalog(opts: Options = {}) {
     const text = `Chào ${SHOP.name}, mình muốn đặt mẫu ${c.id} (${c.name}, ${priceLabel(c)}). Ngày nhận: … Size: … Chữ trên bánh: …`;
     try {
       await navigator.clipboard.writeText(text);
-      say(`Đã chép tin nhắn đặt mẫu ${c.id}. Bản thật sẽ mở Zalo/Messenger của tiệm, bạn chỉ cần dán và gửi.`);
+      say(`Đã chép tin nhắn đặt mẫu ${c.id}. Dán vào Zalo hoặc Messenger của tiệm rồi gửi là xong.`);
     } catch {
       say(text);
     }
   }
 
-  update();
+  update(false);
   const deep = new URLSearchParams(location.search).get('banh');
   if (deep) openCake(deep);
 

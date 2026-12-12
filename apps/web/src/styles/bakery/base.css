@@ -1,0 +1,573 @@
+/* /tiem-banh/: the parts every bakery design shares (filter groups, cake grid, cake dialog, toast). Each design sets the
+   colour tokens and the motion tokens below in its own stylesheet, and restyles the parts there. */
+
+body.bk {
+  --head: 'Playfair Display Variable', Georgia, serif;
+  --bg: #f6efe4;
+  --ink: #2f2219;
+  --muted: #7a6656;
+  --line: #e3d6c4;
+  --card: #fffaf3;
+  --accent: #b9583a;
+  --accent-ink: #fff;
+  --radius: 14px;
+  --gap: clamp(12px, 1.6vw, 20px);
+  /* Motion tokens (curves from Emil Kowalski's set; durations per element type). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --enter-y: 10px;
+  --enter-scale: 1;
+  --enter-dur: 280ms;
+  --enter-ease: var(--ease-out);
+  --enter-stagger: 30ms;
+  --dlg-y: 0px;
+  --dlg-scale: 0.96;
+  --dlg-dur: 260ms;
+  --dlg-out: 180ms;
+  --dlg-ease: var(--ease-out);
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bk h1,
+.bk h2,
+.bk h3 {
+  text-wrap: balance;
+}
+.bk button,
+.bk a {
+  touch-action: manipulation;
+}
+.bk-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.bk-skip:focus {
+  top: 12px;
+}
+
+/* ---------- buttons ---------- */
+.bk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 200ms ease;
+}
+.bk-btn:active {
+  transform: scale(0.97);
+}
+.bk-btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+/* ---------- toolbar, active filters, sort ---------- */
+.bk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.bk-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+.bk-active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.bk-active:empty {
+  display: none;
+}
+.bk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+}
+.bk-pill span {
+  opacity: 0.7;
+}
+.bk-pill-q {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.bk-clear {
+  min-height: 34px;
+  padding: 0 6px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--muted);
+}
+.bk-sort {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.bk-sort select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* ---------- filter groups (rendered by app.ts) ---------- */
+.bk-facet summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.bk-facet summary::-webkit-details-marker {
+  display: none;
+}
+.bk-facet-n {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+.bk-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 14px;
+}
+.bk-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease,
+    transform 120ms var(--ease-out);
+}
+.bk-opt:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.bk-opt[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+.bk-opt:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.bk-n {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bk-opt[aria-pressed='true'] .bk-n {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* ---------- cake grid ---------- */
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 42vw), 1fr));
+  gap: var(--gap);
+  list-style: none;
+}
+/* Cards come in with a short stagger after a filter change (not while typing: app.ts drops data-enter then). */
+.bk-grid[data-enter] > li {
+  animation: bk-card-in var(--enter-dur) var(--enter-ease) both;
+  animation-delay: calc(var(--i, 0) * var(--enter-stagger));
+}
+@keyframes bk-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y)) scale(var(--enter-scale));
+  }
+}
+/* flex column: a <button> centres its content vertically, which would misalign cards with shorter names. */
+.bk-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms ease;
+}
+.bk-art {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.bk-art svg,
+.bk-d-art svg,
+.bk-similar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bk-meta {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+}
+.bk-code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.bk-name {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.bk-price {
+  font-size: 14px;
+  color: var(--accent);
+}
+.bk-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* ---------- cake dialog: fades and settles in, leaves a little faster ---------- */
+.bk-dialog {
+  width: min(920px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translateY(var(--dlg-y)) scale(var(--dlg-scale));
+  transition:
+    opacity var(--dlg-out) ease,
+    transform var(--dlg-out) var(--dlg-ease),
+    overlay var(--dlg-out) allow-discrete,
+    display var(--dlg-out) allow-discrete;
+}
+.bk-dialog[open] {
+  display: grid;
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dlg-dur) ease,
+    transform var(--dlg-dur) var(--dlg-ease),
+    overlay var(--dlg-dur) allow-discrete,
+    display var(--dlg-dur) allow-discrete;
+}
+@starting-style {
+  .bk-dialog[open] {
+    opacity: 0;
+    transform: translateY(var(--dlg-y)) scale(var(--dlg-scale));
+  }
+}
+.bk-dialog::backdrop {
+  background: rgb(20 12 8 / 0.55);
+  opacity: 0;
+  transition:
+    opacity var(--dlg-out) ease,
+    overlay var(--dlg-out) allow-discrete,
+    display var(--dlg-out) allow-discrete;
+}
+.bk-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--dlg-dur);
+}
+@starting-style {
+  .bk-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.bk-d-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.bk-d-close button {
+  margin: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+  font-size: 24px;
+  line-height: 1;
+}
+.bk-d-art {
+  aspect-ratio: 1;
+  max-height: 46dvh;
+  justify-self: center;
+  width: 100%;
+  overflow: hidden;
+}
+.bk-d-body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 22px clamp(18px, 3vw, 32px) 28px;
+}
+.bk-d-body h2 {
+  font-family: var(--head);
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.bk-d-price {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.bk-d-price small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.bk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+.bk-tags button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+}
+.bk-d-note,
+.bk-d-hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+.bk-order {
+  justify-self: start;
+}
+.bk-d-body h3 {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.bk-similar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  list-style: none;
+}
+.bk-similar button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.bk-similar svg {
+  border-radius: 10px;
+  aspect-ratio: 1;
+}
+@media (min-width: 760px) {
+  .bk-dialog[open] {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bk-d-close {
+    grid-column: 1 / -1;
+  }
+  .bk-d-art {
+    max-height: none;
+    align-self: start;
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* ---------- toast: a transition, so a second order click retargets instead of restarting ---------- */
+.bk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 300ms var(--ease-out);
+}
+.bk-toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Reduced motion: keep the fades that explain a change, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  body.bk {
+    --enter-y: 0px;
+    --enter-scale: 1;
+    --dlg-y: 0px;
+    --dlg-scale: 1;
+  }
+  .bk-toast {
+    transform: translate(-50%, 0);
+  }
+}
+
+/* =====================================================================================================================
+   Index: the three designs side by side (an internal page for the shop owner, not linked from the designs)
+   ===================================================================================================================== */
+.ix {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 96px) var(--pad) 64px;
+}
+.ix-head {
+  max-width: 760px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+.ix-kicker {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ix h1 {
+  margin: 10px 0 16px;
+  font-family: var(--head);
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+.ix-lede {
+  color: var(--muted);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.ix-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--gap);
+  list-style: none;
+  margin-bottom: 28px;
+}
+.ix-list a {
+  display: grid;
+  height: 100%;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ix-list a:hover {
+    transform: translateY(-3px);
+  }
+}
+.ix-art {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.ix-art svg {
+  width: 100%;
+  height: 100%;
+}
+.ix-body {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 20px 22px 24px;
+}
+.ix-name {
+  font-family: var(--head);
+  font-size: 24px;
+}
+.ix-text {
+  text-wrap: pretty;
+}
+.ix-best {
+  color: var(--muted);
+  font-size: 14px;
+}
+.ix-go {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.bk-demo-note {
+  font-size: 13px;
+  color: var(--muted);
+}

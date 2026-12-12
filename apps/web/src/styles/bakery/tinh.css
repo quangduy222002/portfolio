@@ -1,0 +1,600 @@
+/* Tinh tế: a patisserie at night. Near-black, warm ivory text, champagne gold hairlines; Cormorant Garamond display type
+   with small letter-spaced sans labels. Motion is slow and quiet: masked lines rise, pictures unveil, hairlines draw,
+   nothing bounces. */
+
+body.bk-tinh {
+  --head: 'Cormorant Garamond Variable', Georgia, serif;
+  --bg: #12100e;
+  --ink: #efe7dc;
+  --muted: #9b8f82;
+  --line: #2f2924;
+  --card: #1a1714;
+  --gold: #c9a46a;
+  --accent: #c9a46a;
+  --accent-ink: #12100e;
+  --radius: 2px;
+  --enter-y: 14px;
+  --enter-dur: 600ms;
+  --enter-stagger: 60ms;
+  --dlg-scale: 1;
+  --dlg-y: 12px;
+  --dlg-dur: 480ms;
+  --dlg-out: 240ms;
+  color-scheme: dark;
+}
+.bk-tinh ::selection {
+  background: var(--gold);
+  color: var(--bg);
+}
+.tinh-label,
+.bk-tinh .bk-code,
+.bk-tinh .bk-count,
+.bk-tinh .bk-price {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- header: a centred wordmark between hairlines ---------- */
+.tinh-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 22px var(--pad);
+  border-bottom: 1px solid var(--line);
+  animation: tinh-fade 1s ease both;
+}
+.tinh-brand {
+  grid-column: 2;
+  font-family: var(--head);
+  font-size: clamp(18px, 2.4vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tinh-top nav {
+  grid-column: 3;
+  justify-self: end;
+  display: none;
+  gap: 28px;
+}
+.tinh-top nav a {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 200ms ease;
+}
+.tinh-top nav a:hover {
+  color: var(--gold);
+}
+@media (min-width: 760px) {
+  .tinh-top nav {
+    display: flex;
+  }
+}
+
+/* ---------- hero: two masked lines rise, a gold hairline draws, then the pictures unveil ---------- */
+.tinh-hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(48px, 10vw, 120px) var(--pad) clamp(32px, 5vw, 64px);
+  text-align: center;
+}
+.tinh-hero .tinh-label {
+  animation: tinh-fade 1s ease 200ms both;
+}
+.tinh-hero h1 {
+  margin: 18px 0 0;
+  font-family: var(--head);
+  font-size: clamp(46px, 9vw, 116px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.tinh-hero h1 em {
+  color: var(--gold);
+  font-weight: 400;
+}
+.tinh-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.tinh-line > span {
+  display: block;
+  animation: tinh-up 1.2s var(--ease-out) both;
+}
+.tinh-line:nth-child(2) > span {
+  animation-delay: 120ms;
+}
+@keyframes tinh-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+.tinh-rule {
+  display: block;
+  width: min(220px, 40vw);
+  height: 1px;
+  margin: 28px auto;
+  background: var(--gold);
+  transform-origin: center;
+  animation: tinh-draw 1.2s var(--ease-out) 600ms both;
+}
+@keyframes tinh-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes tinh-fade {
+  from {
+    opacity: 0;
+  }
+}
+.tinh-search {
+  position: relative;
+  /* Its fade-in makes it a stacking context; lift the whole form so the suggestions sit above the links below. */
+  z-index: 5;
+  max-width: 600px;
+  margin: 0 auto 18px;
+  animation: tinh-fade 1s ease 800ms both;
+}
+.tinh-search input {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--head);
+  font-size: clamp(20px, 2.6vw, 26px);
+  font-style: italic;
+  color: inherit;
+  text-align: center;
+}
+.tinh-search input::placeholder {
+  color: var(--muted);
+}
+.tinh-search input:focus-visible {
+  outline: none;
+}
+/* The underline turns gold from the centre out on focus. */
+.tinh-search::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 57px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 500ms var(--ease-out);
+}
+.tinh-search:focus-within::after {
+  transform: scaleX(1);
+}
+.tinh-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 5;
+  list-style: none;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  text-align: left;
+}
+.tinh-suggest:not([hidden]) {
+  animation: tinh-drop 200ms var(--ease-out);
+}
+@keyframes tinh-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.tinh-suggest button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  font-family: var(--head);
+  font-size: 19px;
+}
+.tinh-suggest button:hover,
+.tinh-suggest button:focus-visible {
+  background: #241f1b;
+  color: var(--gold);
+}
+.tinh-suggest small {
+  margin-left: auto;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tinh-popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  animation: tinh-fade 1s ease 950ms both;
+}
+.tinh-popular a {
+  font-family: var(--head);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+  transition: color 200ms ease;
+}
+.tinh-popular a:hover {
+  color: var(--gold);
+}
+.tinh-feature {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2vw, 24px);
+  max-width: 1200px;
+  margin: clamp(36px, 6vw, 72px) auto 0;
+  padding: 0 var(--pad);
+  list-style: none;
+}
+/* Each picture is unveiled from the bottom up, one after another. */
+.tinh-feature li {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  animation: tinh-unveil 1.4s var(--ease-out) both;
+}
+.tinh-feature li:nth-child(1) {
+  animation-delay: 1s;
+}
+.tinh-feature li:nth-child(2) {
+  animation-delay: 1.15s;
+  margin-top: clamp(16px, 4vw, 48px);
+}
+.tinh-feature li:nth-child(3) {
+  animation-delay: 1.3s;
+}
+.tinh-feature svg {
+  width: 100%;
+  height: 100%;
+  animation: tinh-settle 2.4s var(--ease-out) 1s both;
+}
+@keyframes tinh-unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes tinh-settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+/* ---------- collection ---------- */
+.tinh-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 112px) var(--pad) 72px;
+  scroll-margin-top: 12px;
+}
+.tinh-main-head {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+.tinh-main-head h2 {
+  font-family: var(--head);
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 400;
+}
+.tinh-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  margin-bottom: 18px;
+  border-block: 1px solid var(--line);
+}
+.tinh-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.tinh-facets .bk-facet {
+  position: relative;
+}
+.tinh-facets .bk-facet summary {
+  justify-content: flex-start;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: color 200ms ease;
+}
+.tinh-facets .bk-facet summary:hover,
+.tinh-facets .bk-facet[open] summary {
+  color: var(--gold);
+}
+.tinh-facets .bk-facet summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 250ms var(--ease-out);
+}
+.tinh-facets .bk-facet[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+/* Dropdowns grow from the summary they hang from. */
+.tinh-facets .bk-options {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 6;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 2 * var(--pad)));
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  transform-origin: top left;
+}
+.tinh-facets .bk-facet[open] .bk-options {
+  animation: tinh-drop 200ms var(--ease-out);
+}
+.tinh-facets .bk-facet:last-child .bk-options {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+@media (max-width: 759px) {
+  .tinh-facets {
+    position: relative;
+    width: 100%;
+  }
+  .tinh-facets .bk-facet {
+    position: static;
+  }
+  .tinh-facets .bk-options,
+  .tinh-facets .bk-facet:last-child .bk-options {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+  }
+}
+.bk-tinh .bk-opt {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.bk-tinh .bk-opt:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.bk-tinh .bk-opt[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--bg);
+}
+.bk-tinh .bk-facet-n {
+  border-radius: 0;
+}
+.bk-tinh .bk-pill {
+  border-radius: 0;
+  background: transparent;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.bk-tinh .bk-pill-q {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.bk-tinh .bk-sort select {
+  border-radius: 0;
+}
+.bk-tinh .bk-btn {
+  border-radius: 0;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.bk-tinh .bk-btn:hover {
+  background: #dcbb85;
+}
+
+.bk-tinh .bk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 42vw), 1fr));
+  gap: clamp(20px, 3vw, 40px) clamp(12px, 2.4vw, 32px);
+}
+.bk-tinh .bk-grid[data-enter] > li {
+  animation-name: tinh-card-in;
+}
+@keyframes tinh-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+}
+.bk-tinh .bk-card {
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.bk-tinh .bk-art {
+  aspect-ratio: 4 / 5;
+}
+.bk-tinh .bk-art svg {
+  transition: transform 900ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bk-tinh .bk-card:hover .bk-art svg {
+    transform: scale(1.05);
+  }
+  .bk-tinh .bk-card:hover .bk-name {
+    color: var(--gold);
+  }
+}
+.bk-tinh .bk-meta {
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 0 0;
+}
+.bk-tinh .bk-name {
+  font-family: var(--head);
+  font-size: 22px;
+  font-weight: 500;
+  transition: color 300ms ease;
+}
+.bk-tinh .bk-price {
+  color: var(--gold);
+}
+.bk-tinh .bk-empty {
+  justify-items: center;
+  text-align: center;
+  background: transparent;
+}
+
+/* ---------- order steps ---------- */
+.tinh-steps {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--pad) clamp(56px, 8vw, 112px);
+}
+.tinh-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  border-top: 1px solid var(--line);
+  list-style: none;
+  counter-reset: step;
+}
+.tinh-steps li {
+  counter-increment: step;
+  display: grid;
+  gap: 8px;
+  padding: 28px 24px 0 0;
+  color: var(--muted);
+}
+.tinh-steps li::before {
+  content: counter(step, upper-roman);
+  font-family: var(--head);
+  font-size: 28px;
+  color: var(--gold);
+}
+.tinh-steps strong {
+  font-family: var(--head);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- dialog: a quiet fade, the picture settles from a slight zoom ---------- */
+.bk-tinh .bk-dialog {
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.bk-tinh .bk-dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(4px);
+}
+.bk-tinh .bk-d-art svg {
+  transition: transform 1.2s var(--ease-out);
+}
+@starting-style {
+  .bk-tinh .bk-d-art svg {
+    transform: scale(1.08);
+  }
+}
+.bk-tinh .bk-d-body h2 {
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 400;
+}
+.bk-tinh .bk-d-price {
+  font-family: var(--head);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--gold);
+}
+.bk-tinh .bk-tags button {
+  border-radius: 0;
+}
+.bk-tinh .bk-tags button:hover {
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+.bk-tinh .bk-d-close button {
+  border-radius: 0;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.bk-tinh .bk-d-body h3 {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bk-tinh .bk-similar svg {
+  border-radius: 0;
+  aspect-ratio: 4 / 5;
+}
+.bk-tinh .bk-similar span {
+  font-family: var(--head);
+  font-size: 15px;
+}
+.bk-tinh .bk-toast {
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.tinh-foot {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px var(--pad) 56px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.tinh-foot strong {
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tinh-line > span,
+  .tinh-rule,
+  .tinh-feature li,
+  .tinh-feature svg {
+    animation: tinh-fade 600ms ease both;
+  }
+  .bk-tinh .bk-grid[data-enter] > li {
+    animation-name: tinh-fade;
+  }
+}
