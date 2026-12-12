@@ -2,7 +2,7 @@
    with small letter-spaced sans labels. Motion is slow and quiet: masked lines rise, pictures unveil, hairlines draw,
    nothing bounces. */
 
-body.bk-tinh {
+body.bk.bk-tinh {
   --head: 'Cormorant Garamond Variable', Georgia, serif;
   --bg: #12100e;
   --ink: #efe7dc;

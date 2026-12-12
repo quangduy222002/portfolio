@@ -1,3 +1,4 @@
+/* Site stylesheets set their tokens on body.bk.bk-<site>: Astro may load this shared file after them. */
 /* /tiem-banh/: the parts every bakery design shares (filter groups, cake grid, cake dialog, toast). Each design sets the
    colour tokens and the motion tokens below in its own stylesheet, and restyles the parts there. */
 

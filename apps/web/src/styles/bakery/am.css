@@ -1,7 +1,7 @@
 /* Ấm áp: a café-bakery look. Cream paper, cocoa ink, terracotta; Playfair headlines. Motion is calm: things settle in
    with a short fade and lift, the hero cakes breathe, a slow ticker runs under the hero. */
 
-body.bk-am {
+body.bk.bk-am {
   --enter-y: 10px;
   --enter-dur: 280ms;
   --enter-stagger: 30ms;

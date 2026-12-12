@@ -1,7 +1,7 @@
 /* Tươi vui: a candy-shop look for phones. Butter yellow, hot pink and mint; Nunito black; thick ink outlines with hard
    offset shadows, like stickers. Motion is springy: things pop in with a small overshoot and press down when tapped. */
 
-body.bk-vui {
+body.bk.bk-vui {
   --head: 'Nunito Variable', system-ui, sans-serif;
   --bg: #fff6df;
   --ink: #2b1d3a;
@@ -499,7 +499,7 @@ body.bk-vui {
   box-shadow: 2px 2px 0 var(--ink);
 }
 @media (max-width: 759px) {
-  body.bk-vui {
+  body.bk.bk-vui {
     --dlg-y: 100%;
     --dlg-scale: 1;
     --dlg-dur: 420ms;
