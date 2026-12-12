@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Contact from '../../../components/bakery/Contact.astro';
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '../../../styles/bakery/base.css';
@@ -120,9 +121,13 @@ const featured = ['M024', 'M049', 'M006'].map((id) => cakeById(id)!);
     </ol>
   </section>
 
+  <Contact title="Đặt bánh" lede="Gửi mã bánh bạn chọn, tiệm sẽ liên hệ lại để hoàn thiện chi tiết." />
+
   <footer class="tinh-foot">
     <strong>{SHOP.name}</strong>
-    <p>Mở cửa 8:00 – 21:00 mỗi ngày · Nhận đặt trước ít nhất 1 ngày</p>
+    <p>
+      Mở cửa {SHOP.hours} · {SHOP.leadTime}
+    </p>
     <p>© 2026 {SHOP.name}</p>
   </footer>
 

@@ -400,3 +400,12 @@ body.bk.bk-am {
     opacity: 0;
   }
 }
+
+/* Contact: a warm card. */
+.bk-am .bk-contact {
+  margin-bottom: 40px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  max-width: min(1280px, calc(100% - 2 * var(--pad)));
+}

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Contact from '../../../components/bakery/Contact.astro';
 import '@fontsource-variable/nunito/wght.css';
 import '../../../styles/bakery/base.css';
 import '../../../styles/bakery/vui.css';
@@ -116,9 +117,13 @@ const icons: Record<string, string> = { 'duoi-300': '🪙', '300-500': '💵', '
     </main>
   </div>
 
+  <Contact title="Nhắn tiệm nha!" lede="Gửi mã bánh bạn thích, tiệm trả lời liền." />
+
   <footer class="vui-foot">
     <strong>{SHOP.name}</strong>
-    <p>Mở cửa 8:00 – 21:00 mỗi ngày · Nhận đặt trước ít nhất 1 ngày</p>
+    <p>
+      Mở cửa {SHOP.hours} · {SHOP.leadTime}
+    </p>
     <p>© 2026 {SHOP.name}</p>
   </footer>
 

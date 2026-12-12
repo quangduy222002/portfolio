@@ -409,7 +409,30 @@ body.bk {
   font-size: 14px;
 }
 .bk-order {
-  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-art img,
+.bk-d-art img,
+.bk-similar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bk-similar img {
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+.bk-loading p {
+  color: var(--muted);
+  animation: bk-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes bk-pulse {
+  to {
+    opacity: 0.4;
+  }
 }
 .bk-d-body h3 {
   margin-top: 8px;
@@ -471,6 +494,102 @@ body.bk {
 .bk-toast.on {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ---------- contact block + floating chat bubbles (components/bakery/Contact.astro) ---------- */
+.bk-contact {
+  display: grid;
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 72px) var(--pad);
+  scroll-margin-top: 70px;
+}
+.bk-contact h2 {
+  font-family: var(--head);
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 500;
+}
+.bk-contact-copy p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.bk-contact-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+}
+.bk-contact-info dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bk-contact-info dd {
+  margin-top: 2px;
+  font-weight: 600;
+}
+.bk-contact-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .bk-contact {
+    grid-template-columns: 1fr 1.4fr;
+    align-items: center;
+  }
+  .bk-contact-go {
+    grid-column: 2;
+  }
+}
+.bk-float {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  gap: 10px;
+}
+.bk-float button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -4px rgb(0 0 0 / 0.35);
+  transition: transform 160ms var(--ease-out);
+}
+.bk-float button:active {
+  transform: scale(0.94);
+}
+.bk-float-zalo {
+  background: #0068ff;
+}
+.bk-float-msg {
+  background: #a334fa;
+}
+.bk-float svg {
+  width: 26px;
+  height: 26px;
+}
+/* Come in once the page has settled, so they do not compete with the hero. */
+.bk-float {
+  animation: bk-float-in 400ms var(--ease-out) 1.2s both;
+}
+@keyframes bk-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* The toast sits left of the bubbles on phones. */
+@media (max-width: 559px) {
+  .bk-toast {
+    left: calc(50% - 33px);
+    max-width: calc(100vw - 98px);
+  }
 }
 
 /* Reduced motion: keep the fades that explain a change, drop movement. */

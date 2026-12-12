@@ -92,3 +92,42 @@ test('bakery cake dialog opens from a card and from a shared link', async ({ pag
   await expect(dialog).toBeHidden();
   await expect(page).not.toHaveURL(/banh=/);
 });
+
+// The shop's Google Sheet: the template in docs/ must read back as exactly the built-in sample cakes.
+// eslint-disable-next-line no-empty-pattern -- Playwright requires the fixtures argument to be destructured
+test('bakery sheet template reads back as the sample cakes', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'pure parsing, once is enough');
+  const { readFileSync } = await import('node:fs');
+  const { cakesFromCsv, parsePrice, imageUrl } = await import('../../apps/web/src/scripts/bakery/sheet');
+  const { CAKES } = await import('../../apps/web/src/scripts/bakery/catalog');
+  const sheet = cakesFromCsv(readFileSync('docs/tiem-banh-mau-banh.csv', 'utf8'));
+  expect(sheet).toHaveLength(CAKES.length);
+  for (const [i, c] of sheet.entries()) {
+    const want = CAKES[i]!;
+    expect([c.id, c.name, c['chu-de'], c['cho-ai'], c.dip, c.kieu, c.price, c.tiers, c.palette]).toEqual([
+      want.id,
+      want.name,
+      want['chu-de'],
+      want['cho-ai'],
+      want.dip,
+      want.kieu,
+      want.price,
+      want.tiers,
+      want.palette,
+    ]);
+  }
+  expect([parsePrice('450k'), parsePrice('450.000đ'), parsePrice('1,25tr'), parsePrice('abc')]).toEqual([
+    450, 450, 1250, 0,
+  ]);
+  expect(imageUrl('https://drive.google.com/file/d/AbC_1-2/view?usp=sharing')).toBe(
+    'https://drive.google.com/thumbnail?id=AbC_1-2&sz=w1000',
+  );
+  expect(imageUrl('javascript:alert(1)')).toBeUndefined();
+  // Quoted cells, a missing price and a duplicate code.
+  const odd = cakesFromCsv(
+    'ma,ten,gia,chu de\nA1,"Bánh ""đặc biệt"", 2 tầng",300k,"cong chua, Khủng Long"\nA2,Thiếu giá,,\nA1,Trùng,200,\n',
+  );
+  expect(odd.map((c) => [c.id, c.name, c.price, c['chu-de']])).toEqual([
+    ['A1', 'Bánh "đặc biệt", 2 tầng', 300, ['cong-chua', 'khung-long']],
+  ]);
+});

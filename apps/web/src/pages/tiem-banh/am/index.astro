@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Contact from '../../../components/bakery/Contact.astro';
 import '@fontsource-variable/playfair-display/wght.css';
 import '../../../styles/bakery/base.css';
 import '../../../styles/bakery/am.css';
@@ -116,7 +117,9 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
             <a href={`?chu-de=${t.id}#album`} data-bk-set={`chu-de:${t.id}`} data-bk-scroll="#album">
               <span class="am-tile-art" set:html={cakeArt(coverOf(t.id), '')} />
               <span class="am-tile-name">{t.label}</span>
-              <span class="am-tile-n">{countOf(t.id)} mẫu</span>
+              <span class="am-tile-n" data-bk-theme-count={t.id}>
+                {countOf(t.id)} mẫu
+              </span>
             </a>
           </li>
         ))}
@@ -173,9 +176,13 @@ const hero = ['M001', 'M009', 'M024'].map((id) => CAKES.find((c) => c.id === id)
     </section>
   </main>
 
+  <Contact title="Liên hệ đặt bánh" lede="Nhắn tiệm mã bánh bạn chọn, tiệm báo giá và giờ nhận ngay." />
+
   <footer class="am-foot">
     <strong>{SHOP.name}</strong>
-    <p>Mở cửa 8:00 – 21:00 mỗi ngày · Nhận đặt trước ít nhất 1 ngày</p>
+    <p>
+      Mở cửa {SHOP.hours} · {SHOP.leadTime}
+    </p>
     <p>© 2026 {SHOP.name}</p>
   </footer>
 

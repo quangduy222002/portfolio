@@ -1,0 +1,58 @@
+---
+import { SHOP } from '../../scripts/bakery/config';
+
+// The shop's contact block plus the floating chat bubbles. Values come from scripts/bakery/config.ts; the buttons are
+// handled in scripts/bakery/app.ts (they show a "demo" note until the real Zalo, page and phone are filled in).
+interface Props {
+  title?: string;
+  /** One line under the title. */
+  lede?: string;
+}
+const { title = 'Liên hệ đặt bánh', lede = 'Nhắn tiệm mã bánh bạn chọn, tiệm báo giá và giờ nhận ngay.' } = Astro.props;
+---
+
+<section id="lien-he" class="bk-contact" aria-labelledby="bk-contact-title">
+  <div class="bk-contact-copy">
+    <h2 id="bk-contact-title">{title}</h2>
+    <p>{lede}</p>
+  </div>
+  <dl class="bk-contact-info">
+    <div>
+      <dt>Địa chỉ</dt>
+      <dd>{SHOP.address}</dd>
+    </div>
+    <div>
+      <dt>Điện thoại</dt>
+      <dd>{SHOP.phoneLabel}</dd>
+    </div>
+    <div>
+      <dt>Giờ mở cửa</dt>
+      <dd>{SHOP.hours}</dd>
+    </div>
+  </dl>
+  <div class="bk-contact-go">
+    <button type="button" class="bk-btn" data-bk-contact="zalo">
+      Nhắn Zalo
+    </button>
+    <button type="button" class="bk-btn bk-btn-ghost" data-bk-contact="messenger">
+      Messenger
+    </button>
+    <button type="button" class="bk-btn bk-btn-ghost" data-bk-contact="phone">
+      Gọi tiệm
+    </button>
+  </div>
+</section>
+
+<div class="bk-float">
+  <button type="button" class="bk-float-zalo" data-bk-contact="zalo" aria-label="Nhắn tiệm qua Zalo">
+    Zalo
+  </button>
+  <button type="button" class="bk-float-msg" data-bk-contact="messenger" aria-label="Nhắn tiệm qua Messenger">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.4S17 3 12 3Zm.9 11.2-2.3-2.4-4.4 2.4 4.9-5.2 2.3 2.4 4.3-2.4-4.8 5.2Z"
+        fill="currentColor"
+      ></path>
+    </svg>
+  </button>
+</div>

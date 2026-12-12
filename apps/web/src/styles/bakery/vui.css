@@ -571,3 +571,23 @@ body.bk.bk-vui {
     opacity: 0;
   }
 }
+
+/* Contact: a sticker card on the lilac band. */
+.bk-vui .bk-contact {
+  max-width: min(1200px, calc(100% - 2 * var(--pad)));
+  margin: 0 auto 48px;
+  border: 2.5px solid var(--ink);
+  border-radius: 24px;
+  background: var(--sun);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.bk-vui .bk-contact h2 {
+  font-weight: 900;
+}
+.bk-vui .bk-contact-info dd {
+  font-weight: 800;
+}
+.bk-vui .bk-float button {
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}

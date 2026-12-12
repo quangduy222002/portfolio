@@ -10,6 +10,7 @@ import {
   priceLabel,
   readState,
   results,
+  setCakes,
   similar,
   values,
   writeState,
@@ -19,6 +20,7 @@ import {
   type State,
 } from './catalog';
 import { cakeArt } from './cake-art';
+import { cakesFromCsv } from './sheet';
 
 /**
  * The catalogue UI shared by the three /tiem-banh/ designs. Each page lays out its own markup and marks the parts with
@@ -42,7 +44,11 @@ const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 export function mountCatalog(opts: Options = {}) {
   const arts = new Map<string, string>();
-  const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, cakeArt(c, c.name, opts)).get(c.id)!;
+  const draw = (c: Cake) =>
+    c.image
+      ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`
+      : cakeArt(c, c.name, opts);
+  const art = (c: Cake) => arts.get(c.id) ?? arts.set(c.id, draw(c)).get(c.id)!;
   const ids = opts.facets ?? FACETS.map((f) => f.id);
   const state: State = readState(new URLSearchParams(location.search));
   const listeners: ((s: State) => void)[] = [];
@@ -202,7 +208,13 @@ export function mountCatalog(opts: Options = {}) {
   });
 
   // ---------- render ----------
+  let loading = false;
   function update(animate = true) {
+    if (loading) {
+      grid.innerHTML = `<li class="bk-empty bk-loading"><p>Đang tải mẫu bánh…</p></li>`;
+      if (countEl) countEl.textContent = '';
+      return;
+    }
     const list = results(state);
     grid.toggleAttribute('data-enter', animate);
     grid.innerHTML = list.length
@@ -217,6 +229,8 @@ export function mountCatalog(opts: Options = {}) {
       : `<li class="bk-empty"><p><strong>Chưa có mẫu nào khớp.</strong> Bỏ bớt một bộ lọc, hoặc nhắn tiệm: bánh nào tiệm cũng làm theo ý bạn được.</p><button type="button" class="bk-btn" data-bk-clear>Xem tất cả ${CAKES.length} mẫu</button></li>`;
 
     if (countEl) countEl.textContent = `${list.length} mẫu${list.length === CAKES.length ? '' : ` / ${CAKES.length}`}`;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-bk-theme-count]'))
+      el.textContent = `${CAKES.filter((c) => c['chu-de'].includes(el.dataset.bkThemeCount!)).length} mẫu`;
 
     if (facetsEl)
       for (const id of ids) {
@@ -268,7 +282,6 @@ export function mountCatalog(opts: Options = {}) {
       set(f, [v]);
       grid.scrollIntoView({ behavior: 'smooth' });
     }
-    if ((e.target as Element).closest('[data-bk-order]')) order(dialog.dataset.shown!);
   });
   dialog.addEventListener('close', () => {
     const p = new URLSearchParams(location.search);
@@ -295,8 +308,12 @@ export function mountCatalog(opts: Options = {}) {
         <h2 id="bk-d-title">${esc(c.name)}</h2>
         <p class="bk-d-price">Giá ${priceLabel(c)} <small>(size 16 cm, size lớn hơn tính thêm)</small></p>
         <ul class="bk-tags" aria-label="Thuộc chủ đề">${tags.join('')}</ul>
-        <p class="bk-d-note">Đổi màu, đổi chữ, đổi nhân vật theo ý bạn đều được. Đặt trước ít nhất 1 ngày.</p>
-        <button type="button" class="bk-btn bk-order" data-bk-order>Nhắn tiệm đặt mẫu ${c.id}</button>
+        <p class="bk-d-note">${c.note ? esc(c.note) : 'Đổi màu, đổi chữ, đổi nhân vật theo ý bạn đều được.'} ${esc(SHOP.leadTime)}.</p>
+        <div class="bk-order">
+          <button type="button" class="bk-btn" data-bk-contact="zalo" data-cake-order="${c.id}">Đặt mẫu ${c.id} qua Zalo</button>
+          <button type="button" class="bk-btn bk-btn-ghost" data-bk-contact="messenger" data-cake-order="${c.id}">Messenger</button>
+          <button type="button" class="bk-btn bk-btn-ghost" data-bk-contact="phone" data-cake-order="${c.id}">Gọi tiệm</button>
+        </div>
         <p class="bk-d-hint">Tin nhắn có sẵn mã bánh, tiệm biết ngay bạn chọn mẫu nào.</p>
         <h3>Mẫu tương tự</h3>
         <ul class="bk-similar">${similar(c)
@@ -326,20 +343,66 @@ export function mountCatalog(opts: Options = {}) {
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove('on'), 4200);
   }
-  async function order(id: string) {
-    const c = cakeById(id)!;
-    const text = `Chào ${SHOP.name}, mình muốn đặt mẫu ${c.id} (${c.name}, ${priceLabel(c)}). Ngày nhận: … Size: … Chữ trên bánh: …`;
-    try {
-      await navigator.clipboard.writeText(text);
-      say(`Đã chép tin nhắn đặt mẫu ${c.id}. Dán vào Zalo hoặc Messenger của tiệm rồi gửi là xong.`);
-    } catch {
-      say(text);
+  // ---------- contact: Zalo, Messenger and call buttons (dialog, contact block, floating bubbles) ----------
+  // Zalo links cannot carry a message, so the message (with the cake code) is copied first and the customer pastes it.
+  // Messenger takes it in the link. While SHOP.demo is on, nothing opens: a stranger may own a made-up number.
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-bk-contact]');
+    if (!btn) return;
+    e.preventDefault();
+    const how = btn.dataset.bkContact as 'zalo' | 'messenger' | 'phone';
+    const c = cakeById(btn.dataset.cakeOrder ?? '');
+    const text = c
+      ? `Chào ${SHOP.name}, mình muốn đặt mẫu ${c.id} (${c.name}, ${priceLabel(c)}). Ngày nhận: … Size: … Chữ trên bánh: …`
+      : `Chào ${SHOP.name}, mình muốn hỏi đặt bánh.`;
+    const target =
+      how === 'zalo' && SHOP.zalo
+        ? `https://zalo.me/${encodeURIComponent(SHOP.zalo)}`
+        : how === 'messenger' && SHOP.messenger
+          ? `https://m.me/${encodeURIComponent(SHOP.messenger)}?text=${encodeURIComponent(text)}`
+          : how === 'phone' && SHOP.phone
+            ? `tel:${SHOP.phone.replace(/[^\d+]/g, '')}`
+            : '';
+    if (SHOP.demo || !target) {
+      const name = { zalo: 'Zalo', messenger: 'Messenger', phone: 'số điện thoại' }[how];
+      say(`Bản demo: nút này sẽ mở ${name} của tiệm khi có thông tin thật.`);
+      return;
     }
-  }
+    if (how !== 'phone') {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (how === 'zalo') say('Đã chép tin nhắn. Dán vào khung chat Zalo rồi gửi là xong.');
+      } catch {
+        /* clipboard blocked: Zalo still opens, the customer types the code */
+      }
+      window.open(target, '_blank', 'noopener');
+    } else location.href = target;
+  });
 
-  update(false);
+  // ---------- the shop's own list from its Google Sheet (SHOP.sheetCsvUrl); the samples stay when it is not set ----------
   const deep = new URLSearchParams(location.search).get('banh');
-  if (deep) openCake(deep);
+  if (SHOP.sheetCsvUrl) {
+    loading = true;
+    update(false);
+    fetch(SHOP.sheetCsvUrl, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((csv) => {
+        const list = cakesFromCsv(csv);
+        if (!list.length) throw new Error('empty sheet');
+        setCakes(list);
+        arts.clear();
+        loading = false;
+        update();
+        if (deep) openCake(deep);
+      })
+      .catch(() => {
+        loading = false;
+        grid.innerHTML = `<li class="bk-empty"><p><strong>Chưa tải được danh sách bánh.</strong> Kiểm tra mạng rồi tải lại trang, hoặc nhắn tiệm để xem mẫu.</p></li>`;
+      });
+  } else {
+    update(false);
+    if (deep) openCake(deep);
+  }
 
   return {
     state,

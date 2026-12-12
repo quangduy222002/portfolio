@@ -42,11 +42,15 @@ export interface Cake {
   icon: string;
   /** Higher sorts first under "Phổ biến". */
   popular: number;
+  /** A photo of the cake (from the shop's sheet); without one the cake is drawn. */
+  image?: string;
+  /** The shop's own note for this cake, shown in the cake dialog. */
+  note?: string;
 }
 
-export const SHOP = { name: 'Tiệm Bánh Mây' };
+export { SHOP } from './config';
 
-const PALETTES: Record<string, Palette> = {
+export const PALETTES: Record<string, Palette> = {
   pink: { bg: '#fde4ea', cake: '#f6b3c4', cream: '#fff6f8', accent: '#e0567a' },
   lilac: { bg: '#ece4fb', cake: '#c7b2ee', cream: '#fbf8ff', accent: '#8a63d2' },
   mint: { bg: '#dff3ea', cake: '#9fd8bf', cream: '#f6fffb', accent: '#2f9b73' },
@@ -201,7 +205,8 @@ const ROWS: Row[] = [
 
 const split = (s: string) => s.split(' ').filter(Boolean);
 
-export const CAKES: Cake[] = ROWS.map(([name, themes, who, when, kieu, price, tiers = 1, pal = 'cream'], i) => {
+/** The cakes on show: the samples below until the shop's sheet loads (setCakes). */
+export let CAKES: Cake[] = ROWS.map(([name, themes, who, when, kieu, price, tiers = 1, pal = 'cream'], i) => {
   const chuDe = split(themes);
   return {
     id: `M${String(i + 1).padStart(3, '0')}`,
@@ -224,17 +229,25 @@ export function fold(s: string) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 }
 
-const haystack = new Map(
-  CAKES.map((c) => {
-    const words = [c.id, c.name];
-    for (const f of FACETS)
-      for (const v of values(c, f.id)) {
-        const o = option(f.id, v);
-        if (o && f.id !== 'gia') words.push(o.label, o.keywords ?? '');
-      }
-    return [c.id, fold(words.join(' '))];
-  }),
-);
+const indexOf = (list: Cake[]) =>
+  new Map(
+    list.map((c) => {
+      const words = [c.id, c.name];
+      for (const f of FACETS)
+        for (const v of values(c, f.id)) {
+          const o = option(f.id, v);
+          if (o && f.id !== 'gia') words.push(o.label, o.keywords ?? '');
+        }
+      return [c.id, fold(words.join(' '))];
+    }),
+  );
+let haystack = indexOf(CAKES);
+
+/** Replace the cakes on show (the shop's sheet) and rebuild the search index. */
+export function setCakes(list: Cake[]) {
+  CAKES = list;
+  haystack = indexOf(list);
+}
 
 export type Selection = Partial<Record<FacetId, string[]>>;
 export type Sort = 'pho-bien' | 'gia-tang' | 'gia-giam';

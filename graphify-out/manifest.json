@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tiem-banh/am/index.astro": {
-    "mtime": 1797073184.5030684,
-    "seen": 1797073703.620435,
-    "ast_hash": "1e5ad4428fc816c00e1722fbbc894c97",
+    "mtime": 1797075150.953753,
+    "seen": 1797075554.2511911,
+    "ast_hash": "db4c4bccba5d46d5da66930c3a172fcd",
     "semantic_hash": ""
   },
   "apps/web/src/pages/tiem-banh/index.astro": {
@@ -810,21 +810,21 @@
     "semantic_hash": ""
   },
   "apps/web/src/pages/tiem-banh/tinh/index.astro": {
-    "mtime": 1797073184.529968,
-    "seen": 1797073703.620436,
-    "ast_hash": "a3c3438fb3d02380695cd5d535242166",
+    "mtime": 1797075150.979092,
+    "seen": 1797075554.251192,
+    "ast_hash": "4ee50103b1efa7a41ad38c8c6b73eea3",
     "semantic_hash": ""
   },
   "apps/web/src/pages/tiem-banh/vui/index.astro": {
-    "mtime": 1797073184.5596867,
-    "seen": 1797073703.620437,
-    "ast_hash": "d9933fd4494ee284af99fdaeea2fe0b6",
+    "mtime": 1797075151.0080364,
+    "seen": 1797075554.251193,
+    "ast_hash": "981482ddce3a8d717014e1416c73091e",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/bakery/app.ts": {
-    "mtime": 1797072824.9724622,
-    "seen": 1797073703.620445,
-    "ast_hash": "f0ab2f51114ce8cd2a89605581c188c0",
+    "mtime": 1797074964.1433628,
+    "seen": 1797075554.251201,
+    "ast_hash": "c49390f6c45399c21b919da83101f7fd",
     "semantic_hash": ""
   },
   "apps/web/src/scripts/bakery/cake-art.ts": {
@@ -834,15 +834,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/scripts/bakery/catalog.ts": {
-    "mtime": 1797072580.1428092,
-    "seen": 1797073703.620446,
-    "ast_hash": "a08ee696ef4b25b225a345cbd1c926b4",
+    "mtime": 1797074917.9422421,
+    "seen": 1797075554.251202,
+    "ast_hash": "11a11cf5f42426734ae095e04437e039",
     "semantic_hash": ""
   },
   "tests/e2e/bakery.spec.ts": {
-    "mtime": 1797070715.4894774,
-    "seen": 1797071359.082589,
-    "ast_hash": "edf963ae3b0056d250e6d83e6237dd5d",
+    "mtime": 1797075514.7098832,
+    "seen": 1797075554.2512589,
+    "ast_hash": "7e4c7246bcf17c0cf89bc03a308bc6f7",
     "semantic_hash": ""
   },
   "reports/\u0110\u1ecdc b\u1ea3n v\u1ebd m\u1eb7t b\u1eb1ng nh\u00e0.md": {
@@ -885,6 +885,30 @@
     "mtime": 1794917401.3897667,
     "seen": 1797071359.082607,
     "ast_hash": "bffe314f8004a4d38d51e166af668a84",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/bakery/Contact.astro": {
+    "mtime": 1797075151.2882657,
+    "seen": 1797075554.251178,
+    "ast_hash": "27cbfef9b4249021af22ad5c4e64ba3a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/bakery/config.ts": {
+    "mtime": 1797075099.7968817,
+    "seen": 1797075554.251203,
+    "ast_hash": "90d25cdc2257370a803f10dff925a9d6",
+    "semantic_hash": ""
+  },
+  "apps/web/src/scripts/bakery/sheet.ts": {
+    "mtime": 1797075515.476928,
+    "seen": 1797075554.251204,
+    "ast_hash": "1c11ed6b8ae27b1da080c451ce95a28f",
+    "semantic_hash": ""
+  },
+  "docs/tiem-banh-google-sheet.md": {
+    "mtime": 1797075151.3335025,
+    "seen": 1797075554.251265,
+    "ast_hash": "e9cb3affa553057b35b973eab03316a7",
     "semantic_hash": ""
   },
   "package-lock.json": {
