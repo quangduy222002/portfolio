@@ -26,6 +26,11 @@ import { buildChair, createMaterials } from './model';
 import { buildBackdrops } from './backdrop';
 
 /** Camera presets: position and look-at target. */
+/** Selected state for toggle buttons: the `.on` style plus `aria-pressed` for screen readers. */
+const press = (b: Element, on: boolean) => {
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+};
 const VIEWS = {
   three: { pos: new Vector3(1.85, 1.2, 2.05), target: new Vector3(0, 0.5, 0) },
   front: { pos: new Vector3(0, 0.85, 2.7), target: new Vector3(0, 0.5, 0) },
@@ -302,7 +307,7 @@ export async function startChair() {
       const v = VIEWS[b.dataset.view as View];
       controls.autoRotate = false;
       fly = { pos: v.pos.clone(), target: v.target.clone() };
-      document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('[data-view]').forEach((x) => press(x, x === b));
       loop.invalidate();
     });
   }
@@ -316,7 +321,7 @@ export async function startChair() {
       const s = room ? 3.2 : 1.6;
       Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s });
       sun.shadow.camera.updateProjectionMatrix();
-      document.querySelectorAll('[data-scene]').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('[data-scene]').forEach((x) => press(x, x === b));
       renderer.shadowMap.needsUpdate = true;
       loop.invalidate();
     });

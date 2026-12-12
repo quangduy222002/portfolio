@@ -174,9 +174,18 @@ small {
   font-size: 15px;
   cursor: pointer;
   min-height: 44px;
+  position: relative;
 }
+/* Visually hidden but still focusable: the switch is drawn by .track. */
 .toggle input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.toggle input:focus-visible + .track {
+  outline: 2px solid #1d1d1f;
+  outline-offset: 3px;
 }
 .track {
   width: 46px;

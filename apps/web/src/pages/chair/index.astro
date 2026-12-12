@@ -12,7 +12,7 @@ import '../../styles/chair.css';
 >
   <div class="app">
     <div class="viewer" id="viewer">
-      <canvas aria-label="3D view of the configured chair"></canvas>
+      <canvas role="img" aria-label="3D view of the configured chair"></canvas>
       <div id="pins" class="pins on" aria-hidden="true"></div>
       <div class="loading" role="status">
         Loading 3D…
@@ -20,24 +20,24 @@ import '../../styles/chair.css';
       <div class="brand">NORDA · Lounge Chair</div>
       <div class="toolbar">
         <div class="seg-mini" role="group" aria-label="Camera">
-          <button type="button" data-view="three" class="on">
+          <button type="button" data-view="three" class="on" aria-pressed="true">
             3/4
           </button>
-          <button type="button" data-view="front">
+          <button type="button" data-view="front" aria-pressed="false">
             Front
           </button>
-          <button type="button" data-view="side">
+          <button type="button" data-view="side" aria-pressed="false">
             Side
           </button>
-          <button type="button" data-view="detail">
+          <button type="button" data-view="detail" aria-pressed="false">
             Detail
           </button>
         </div>
         <div class="seg-mini" role="group" aria-label="Setting">
-          <button type="button" data-scene="studio" class="on">
+          <button type="button" data-scene="studio" class="on" aria-pressed="true">
             Studio
           </button>
-          <button type="button" data-scene="room">
+          <button type="button" data-scene="room" aria-pressed="false">
             Room
           </button>
         </div>

@@ -21,6 +21,7 @@ const liveDemos = projects.filter((p) => p.href).length;
   title="Duy Q. — 3D experiences for the web"
   description="Duy Q. builds interactive 3D experiences that run in the browser: product configurators, scroll-driven 3D stories and engineering model viewers."
   image={watchImg}
+  skipLink
 >
   <div id="void" aria-hidden="true"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -79,7 +80,7 @@ const liveDemos = projects.filter((p) => p.href).length;
     </span>
   </div>
 
-  <main class="page">
+  <main class="page" id="main">
     <section class="hero" id="top" data-shot="hero">
       <div class="hero-copy">
         <div class="eyebrow" data-rv="fade">

@@ -43,6 +43,11 @@ const MATERIALS = {
 type MaterialKey = keyof typeof MATERIALS;
 const QTY = [100, 500, 1000, 2500] as const;
 const DISCOUNT: Record<(typeof QTY)[number], number> = { 100: 1, 500: 0.72, 1000: 0.6, 2500: 0.5 };
+/** Selected state for toggle buttons: the `.on` style plus `aria-pressed` for screen readers. */
+const press = (b: Element, on: boolean) => {
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+};
 const TH = 0.02; // board thickness (1 unit = 10 cm)
 
 /** Camera directions for the view presets. */
@@ -385,9 +390,7 @@ export async function startBoxStudio() {
   };
   const setView = (v: View) => {
     state.view = v;
-    document
-      .querySelectorAll('[data-view]')
-      .forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.view === v));
+    document.querySelectorAll('[data-view]').forEach((b) => press(b, (b as HTMLElement).dataset.view === v));
   };
   const setMode = (mode: 'box' | 'order') => {
     state.mode = mode;
@@ -395,9 +398,7 @@ export async function startBoxStudio() {
     if (box) box.visible = mode === 'box';
     pallet.group.visible = mode === 'order';
     viewer.classList.toggle('order', mode === 'order');
-    document
-      .querySelectorAll('[data-mode]')
-      .forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.mode === mode));
+    document.querySelectorAll('[data-mode]').forEach((b) => press(b, (b as HTMLElement).dataset.mode === mode));
     updatePallet();
     autoFrame = true;
     loop.invalidate();
@@ -437,7 +438,7 @@ export async function startBoxStudio() {
     outMat.roughness = m.rough;
     inMat.color.set(m.in);
     inMat.roughness = m.rough;
-    for (const b of $('mats').children) b.classList.toggle('on', (b as HTMLElement).dataset.value === state.mat);
+    for (const b of $('mats').children) press(b, (b as HTMLElement).dataset.value === state.mat);
     $('matLabel').textContent = m.label;
     drawPrints();
     loop.invalidate();
@@ -484,15 +485,15 @@ export async function startBoxStudio() {
     $('total').textContent = usd(u * state.qty);
     $('perUnit').textContent = `${usd(u, 2)} / box`;
     $('unitLabel').textContent = `${Math.round((1 - DISCOUNT[state.qty]) * 100)}% off`;
-    for (const b of $('qty').children) b.classList.toggle('on', Number((b as HTMLElement).dataset.value) === state.qty);
+    for (const b of $('qty').children) press(b, Number((b as HTMLElement).dataset.value) === state.qty);
   }
   const setFold = (folded: boolean) => {
     if (state.mode !== 'box') setMode('box');
     state.folded = folded;
     if (!folded) state.lidOpen = false;
-    $('foldBtn').classList.toggle('on', folded && !state.lidOpen);
-    $('flatBtn').classList.toggle('on', !folded);
-    $('lidBtn').classList.toggle('on', state.lidOpen);
+    press($('foldBtn'), folded && !state.lidOpen);
+    press($('flatBtn'), !folded);
+    $('lidBtn').classList.toggle('on', state.lidOpen); // its label already says Open/Close lid
     $('lidBtn').textContent = state.lidOpen ? 'Close lid' : 'Open lid';
     autoFrame = true;
     loop.invalidate();

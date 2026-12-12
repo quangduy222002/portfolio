@@ -1,5 +1,6 @@
 /* Meridian Halo product page. */
 :root {
+  color-scheme: dark;
   --bg: #070708;
   --text: #f2efe9;
   --muted: #a29c92;
@@ -762,4 +763,11 @@ section.long {
 }
 .specs b small {
   font-size: 0.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-face::after,
+  .g-needle {
+    transition: none;
+  }
 }

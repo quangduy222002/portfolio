@@ -12,7 +12,7 @@ import '../../styles/box.css';
 >
   <div class="app">
     <div class="viewer" id="viewer">
-      <canvas aria-label="3D view of the custom box"></canvas>
+      <canvas role="img" aria-label="3D view of the custom box"></canvas>
       <div id="dims" class="dims" aria-hidden="true">
         <span id="dimW" class="dim"></span>
         <span id="dimD" class="dim"></span>
@@ -23,31 +23,31 @@ import '../../styles/box.css';
       </div>
       <div class="dims-badge" id="dimsBadge"></div>
       <div class="views seg-mini" role="group" aria-label="Camera">
-        <button type="button" data-view="three" class="on">
+        <button type="button" data-view="three" class="on" aria-pressed="true">
           3/4
         </button>
-        <button type="button" data-view="front">
+        <button type="button" data-view="front" aria-pressed="false">
           Front
         </button>
-        <button type="button" data-view="top">
+        <button type="button" data-view="top" aria-pressed="false">
           Top
         </button>
       </div>
       <div class="pallet-info" id="palletInfo"></div>
       <div class="actions">
         <div class="seg-mini" role="group" aria-label="Show">
-          <button type="button" data-mode="box" class="on">
+          <button type="button" data-mode="box" class="on" aria-pressed="true">
             Box
           </button>
-          <button type="button" data-mode="order">
+          <button type="button" data-mode="order" aria-pressed="false">
             Whole order
           </button>
         </div>
         <div class="seg-mini" role="group" aria-label="Box state">
-          <button id="foldBtn" class="on" type="button">
+          <button id="foldBtn" class="on" type="button" aria-pressed="true">
             Folded
           </button>
-          <button id="flatBtn" type="button">
+          <button id="flatBtn" type="button" aria-pressed="false">
             Dieline
           </button>
           <button id="lidBtn" type="button">
@@ -90,6 +90,9 @@ import '../../styles/box.css';
         <input
           class="text-in"
           id="brandIn"
+          name="brand"
+          autocomplete="off"
+          spellcheck="false"
           maxlength="18"
           value="AURORA"
           placeholder="Brand name"

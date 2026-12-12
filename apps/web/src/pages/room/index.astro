@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import roomImg from '../../assets/projects/room.jpg';
 import RoomWorkspace from '../../components/RoomWorkspace.astro';
 import '../../styles/room.css';
 ---
@@ -7,6 +8,7 @@ import '../../styles/room.css';
 <BaseLayout
   title="Roomcraft — draw a floor plan, walk it in 3D"
   description="Draw walls, doors and windows in 2D and watch the home build itself in 3D: furnish it, pick floors and paint, follow the sun through the day and walk through the rooms. Concept demo built with Three.js."
+  image={roomImg}
   themeColor="#ffffff"
 >
   <RoomWorkspace brand="Roomcraft" tagline="Plan · Furnish · Walk" heading="Roomcraft — plan and furnish a home in 3D">

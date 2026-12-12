@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import roomImg from '../../assets/projects/room.jpg';
 import RoomWorkspace from '../../components/RoomWorkspace.astro';
 import '../../styles/room.css';
 import '../../styles/studio.css';
@@ -8,6 +9,7 @@ import '../../styles/studio.css';
 <BaseLayout
   title="Floorwise — import a floor plan, redesign it in 3D"
   description="Bring a PDF or DXF floor plan, pick your flat out of the sheet, and get a clean editable plan with walls, doors and windows — then furnish it and see it in 3D. Concept demo built with Three.js."
+  image={roomImg}
   themeColor="#ffffff"
 >
   <RoomWorkspace
@@ -44,7 +46,7 @@ import '../../styles/studio.css';
       <button
         type="button"
         id="techBtn"
-        aria-label="Technical drawings"
+        aria-label="Sheets: technical drawings"
         title="Check the plan as a technical drawing (axes, dimensions, levels, section) against the client's drawing before 3D"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -190,7 +192,7 @@ import '../../styles/studio.css';
         </form>
       </header>
       <div class="tech-bar">
-        <div class="view-chips" id="techTabs" role="tablist" aria-label="Sheets"></div>
+        <div class="view-chips" id="techTabs" role="group" aria-label="Sheets"></div>
         <label class="check">
           <input type="checkbox" id="techUnder" checked /> Client's drawing under it
         </label>
@@ -207,7 +209,7 @@ import '../../styles/studio.css';
           Save SVG
         </button>
       </div>
-      <div class="tech-view" id="techView" role="tabpanel"></div>
+      <div class="tech-view" id="techView"></div>
       <p class="tech-note" id="techNote">
         Red dash-dot lines are the structural axes; the three chains on each side are openings, axis to axis and
         overall, in millimetres. Where the plan and the client's drawing disagree, fix the plan (walls, doors, floor

@@ -1,16 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import assemblyImg from '../../assets/projects/assembly.jpg';
 import '../../styles/assembly.css';
 ---
 
 <BaseLayout
   title="Forge — 3D PC build guide & studio"
   description="Step-by-step PC assembly in 3D instead of a paper manual: each part flies into place with tools, warnings and a parts list. Build your own guide in the studio. Concept demo built with Three.js."
+  image={assemblyImg}
   themeColor="#f4f1ec"
 >
   <div class="app" id="app" data-mode="guide">
     <div class="viewer" id="viewer">
-      <canvas aria-label="3D view of the PC being assembled"></canvas>
+      <canvas role="img" aria-label="3D view of the PC being assembled"></canvas>
       <div class="pins" id="pins" aria-hidden="true"></div>
       <p class="loader" aria-hidden="true">
         <i></i>Unboxing parts…

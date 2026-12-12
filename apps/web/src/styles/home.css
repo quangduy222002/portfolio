@@ -1,5 +1,6 @@
 /* Portfolio home: palette, layout and 3D overlay chrome. */
 :root {
+  color-scheme: dark;
   --bg: #0b0a09;
   --bg2: #151310;
   --line: rgba(255, 240, 220, 0.09);

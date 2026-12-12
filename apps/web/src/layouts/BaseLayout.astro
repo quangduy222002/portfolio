@@ -16,6 +16,8 @@ interface Props {
   favicon?: string;
   bodyClass?: string;
   lang?: string;
+  /** Adds a "Skip to content" link to `#main` (pages whose content follows a long nav). */
+  skipLink?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   favicon = 'favicon.svg',
   bodyClass,
   lang = 'en',
+  skipLink = false,
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -43,14 +46,20 @@ const og = image ? new URL((await getImage({ src: image, format: 'jpeg', width: 
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${base}${favicon}`} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {og && <meta property="og:image" content={og} />}
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
     <slot name="head" />
   </head>
   <body class={bodyClass}>
+    {skipLink && (
+      <a class="skip-link" href="#main">
+        {lang === 'vi' ? 'Tới nội dung chính' : 'Skip to content'}
+      </a>
+    )}
     <slot />
   </body>
 </html>

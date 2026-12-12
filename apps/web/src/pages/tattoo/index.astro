@@ -146,6 +146,7 @@ const count = (s: Style) => work.filter((id) => tags[id]?.includes(s)).length;
   themeColor="#f3efe8"
   bodyClass="tattoo"
   lang="vi"
+  skipLink
 >
   <header class="top">
     <a class="brand" href="#top">
@@ -160,47 +161,46 @@ const count = (s: Style) => work.filter((id) => tags[id]?.includes(s)).length;
     </nav>
   </header>
 
-  <section id="top" class="hero">
-    <div class="hero-copy">
-      <p class="label" data-rv="up">
-        Xăm &amp; bấm khuyên · Q7 – Nhà Bè
-      </p>
-      <h1 data-rv-mask>
-        <span class="mask-line">
-          <span>Hình nho nhỏ,</span>
-        </span>
-        <span class="mask-line">
-          <span>
-            <em>vẽ riêng</em> cho từng người.
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <p class="label" data-rv="up">
+          Xăm &amp; bấm khuyên · Q7 – Nhà Bè
+        </p>
+        <h1 data-rv-mask>
+          <span class="mask-line">
+            <span>Hình nho nhỏ,</span>
           </span>
-        </span>
-      </h1>
-      <p class="lede" data-rv="up">
-        Một dòng chữ, một chú mèo đeo kính hay cái gì đang lởn vởn trong đầu bạn, cứ nhắn mình, hai đứa ngồi vẽ ra.
-      </p>
-      <div class="cta" data-rv="up">
-        <a class="btn" href={shop} target="_blank" rel="noopener">
-          Inbox đặt lịch
-        </a>
-        <a class="link" href="#work">
-          Xem {work.length} hình đã xăm
-        </a>
+          <span class="mask-line">
+            <span>
+              <em>vẽ riêng</em> cho từng người.
+            </span>
+          </span>
+        </h1>
+        <p class="lede" data-rv="up">
+          Một dòng chữ, một chú mèo đeo kính hay cái gì đang lởn vởn trong đầu bạn, cứ nhắn mình, hai đứa ngồi vẽ ra.
+        </p>
+        <div class="cta" data-rv="up">
+          <a class="btn" href={shop} target="_blank" rel="noopener">
+            Inbox đặt lịch
+          </a>
+          <a class="link" href="#work">
+            Xem {work.length} hình đã xăm
+          </a>
+        </div>
       </div>
-    </div>
-    <figure class="hero-fig" data-rv="up">
-      <Image
-        src={img(hero)}
-        alt="Mikey đang xăm cho khách tại tiệm"
-        widths={[480, 960]}
-        sizes="(max-width: 860px) 100vw, 40vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-      <figcaption>Mikey ở tiệm, Q7</figcaption>
-    </figure>
-  </section>
-
-  <main>
+      <figure class="hero-fig" data-rv="up">
+        <Image
+          src={img(hero)}
+          alt="Mikey đang xăm cho khách tại tiệm"
+          widths={[480, 960]}
+          sizes="(max-width: 860px) 100vw, 40vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>Mikey ở tiệm, Q7</figcaption>
+      </figure>
+    </section>
     <section id="work" class="work" aria-labelledby="work-title">
       <div class="sec-head">
         <h2 id="work-title" data-rv-mask>
@@ -208,7 +208,7 @@ const count = (s: Style) => work.filter((id) => tags[id]?.includes(s)).length;
             <span>Hình đã xăm</span>
           </span>
         </h2>
-        <p id="workCount" class="label">
+        <p id="workCount" class="label" aria-live="polite">
           {work.length} hình · bấm hình nào là ra bài trên IG
         </p>
       </div>

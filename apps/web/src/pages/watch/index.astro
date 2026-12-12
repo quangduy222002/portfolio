@@ -27,9 +27,10 @@ const gauges = [
   image={watchImg}
   themeColor="#070708"
   favicon="favicon-watch.svg"
+  skipLink
 >
   <div id="backdrop"></div>
-  <canvas id="stage" aria-label="Interactive 3D model of the Meridian Halo 01 watch"></canvas>
+  <canvas id="stage" role="img" aria-label="Interactive 3D model of the Meridian Halo 01 watch"></canvas>
   <div id="night"></div>
   <svg id="lines" aria-hidden="true"></svg>
   <div id="callouts" aria-hidden="true"></div>
@@ -86,7 +87,7 @@ const gauges = [
     </span>
   </div>
 
-  <main>
+  <main id="main">
     <section id="hero" data-shot="hero">
       <div class="copy">
         <div class="eyebrow">Halo 01 · Automatic · 40 mm</div>
@@ -235,7 +236,7 @@ const gauges = [
         <div class="gauges" id="gauges" data-rv="up">
           {gauges.map((g) => (
             <figure class="gauge" data-v={g.v} data-max={g.max}>
-              <div class="g-shell">
+              <div class="g-shell" aria-hidden="true">
                 <div class="g-face">
                   <i class="g-needle" />
                   <i class="g-hub" />
@@ -245,7 +246,12 @@ const gauges = [
                   </div>
                 </div>
               </div>
-              <figcaption>{g.label}</figcaption>
+              <figcaption>
+                {g.label}
+                <span class="sr-only">
+                  : {g.v} {g.unit}
+                </span>
+              </figcaption>
             </figure>
           ))}
         </div>

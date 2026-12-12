@@ -842,9 +842,9 @@ export async function startStudio(gl: boolean) {
     $('techTabs').innerHTML = [
       ...floors.map(
         (f, i) =>
-          `<button type="button" class="view-chip" role="tab" data-tech="${i}" aria-pressed="${techTab === i}" aria-selected="${techTab === i}">${f.storey.name} <small>${td.levelText(f.storey.elevation)}</small></button>`,
+          `<button type="button" class="view-chip" data-tech="${i}" aria-pressed="${techTab === i}">${f.storey.name} <small>${td.levelText(f.storey.elevation)}</small></button>`,
       ),
-      `<button type="button" class="view-chip" role="tab" data-tech="${floors.length}" aria-pressed="${techTab === floors.length}" aria-selected="${techTab === floors.length}">Section</button>`,
+      `<button type="button" class="view-chip" data-tech="${floors.length}" aria-pressed="${techTab === floors.length}">Section</button>`,
     ].join('');
     const under = techTab < floors.length ? underFor(techTab) : undefined;
     $<HTMLInputElement>('techUnder').disabled = !under;
