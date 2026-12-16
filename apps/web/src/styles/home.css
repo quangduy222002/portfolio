@@ -588,21 +588,57 @@ body.gl-ready #gl {
 .services {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line2);
+  gap: 14px;
 }
 .svc {
-  padding: 30px 28px 36px 0;
-  border-bottom: 1px solid var(--line);
+  --mx: 50%;
+  --my: 0%;
   position: relative;
+  isolation: isolate;
+  padding: 28px 28px 32px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(24, 21, 18, 0.72), rgba(12, 11, 10, 0.6));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  transition:
+    border-color 0.4s,
+    transform 0.5s var(--ease-out);
 }
-.svc + .svc {
-  padding-left: 28px;
+/* light that follows the pointer (position set by initSpotlight) */
+.svc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(227, 169, 92, 0.22), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s;
 }
-.svc:nth-child(3n + 1) {
-  padding-left: 0;
+/* the same light on the border */
+.svc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(220px circle at var(--mx) var(--my), rgba(243, 197, 135, 0.75), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
 }
-.svc:not(:nth-child(3n)) {
-  border-right: 1px solid var(--line);
+.svc:hover {
+  transform: translateY(-3px);
+}
+.svc:hover::before,
+.svc:hover::after {
+  opacity: 1;
 }
 .svc .n {
   font-family: var(--mono);
@@ -619,21 +655,6 @@ body.gl-ready #gl {
 .svc p {
   color: var(--muted);
   font-size: 15px;
-}
-.svc::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: var(--amber);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.7s var(--ease-out);
-}
-.svc:hover::after {
-  transform: scaleX(1);
 }
 
 .steps {
@@ -662,23 +683,53 @@ body.gl-ready #gl {
   color: var(--muted);
   font-size: 15px;
 }
-.stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 56px;
+.marquee {
+  margin-top: 64px;
+  display: grid;
+  gap: 10px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.stack span {
+.marquee-row {
+  display: flex;
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  padding-right: 10px;
+  animation: marquee 38s linear infinite;
+}
+.marquee-row.rev .marquee-track {
+  animation-direction: reverse;
+  animation-duration: 46s;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee-track span {
   font-family: var(--mono);
-  font-size: 12px;
-  padding: 7px 13px;
+  font-size: 13px;
+  padding: 9px 16px;
   border-radius: 999px;
   border: 1px solid var(--line2);
   color: var(--text);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.025);
+  white-space: nowrap;
+}
+.marquee-row.rev .marquee-track span {
+  color: var(--muted);
 }
 
 .contact {
+  position: relative;
+  overflow-x: clip;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -710,6 +761,170 @@ body.gl-ready #gl {
   gap: 20px;
   flex-wrap: wrap;
   background: linear-gradient(transparent, rgba(11, 10, 9, 0.9));
+}
+
+/* ================= hero motion (pill, shimmer, rotating word) ================= */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition:
+    border-color 0.3s,
+    background 0.3s,
+    color 0.3s;
+}
+.pill:hover {
+  color: var(--text);
+  border-color: rgba(227, 169, 92, 0.5);
+  background: rgba(227, 169, 92, 0.07);
+}
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: rgba(102, 211, 197, 0.1);
+}
+.pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 10px var(--teal);
+  animation: pulse 2.4s infinite;
+}
+.pill-arrow {
+  transition: transform 0.3s var(--ease-out);
+}
+.pill:hover .pill-arrow {
+  transform: translateX(3px);
+}
+.display em.shine {
+  background: linear-gradient(
+      100deg,
+      var(--amber) 0%,
+      var(--amber) 38%,
+      #fff1d8 50%,
+      var(--amber) 62%,
+      var(--amber) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+  animation: shine 5.5s var(--ease) infinite;
+}
+@keyframes shine {
+  0%,
+  35% {
+    background-position: 100% 0;
+  }
+  70%,
+  100% {
+    background-position: 0 0;
+  }
+}
+.rotator {
+  display: inline-block;
+  transition:
+    opacity 0.42s var(--ease-out),
+    transform 0.42s var(--ease-out),
+    filter 0.42s var(--ease-out);
+}
+.rotator.out {
+  opacity: 0;
+  transform: translateY(-28%);
+  filter: blur(10px);
+}
+.rotator.in {
+  opacity: 0;
+  transform: translateY(32%);
+  filter: blur(10px);
+  transition: none;
+}
+
+/* ================= contact glow ================= */
+.aurora {
+  position: absolute;
+  left: 50%;
+  top: 8svh;
+  z-index: -1;
+  width: min(1100px, 100vw);
+  height: 520px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.45;
+}
+.aurora i {
+  position: absolute;
+  border-radius: 50%;
+  animation: drift 16s var(--ease) infinite alternate;
+}
+.aurora i:nth-child(1) {
+  left: 12%;
+  top: 20%;
+  width: 46%;
+  height: 60%;
+  background: rgba(227, 169, 92, 0.55);
+}
+.aurora i:nth-child(2) {
+  right: 10%;
+  top: 10%;
+  width: 40%;
+  height: 55%;
+  background: rgba(102, 211, 197, 0.32);
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+.aurora i:nth-child(3) {
+  left: 35%;
+  top: 45%;
+  width: 34%;
+  height: 50%;
+  background: rgba(201, 107, 62, 0.4);
+  animation-duration: 24s;
+  animation-delay: -12s;
+}
+@keyframes drift {
+  to {
+    transform: translate(8%, 12%) scale(1.15);
+  }
+}
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: sweep 3.8s var(--ease) infinite 1s;
+}
+@keyframes sweep {
+  40%,
+  100% {
+    transform: translateX(120%);
+  }
 }
 
 /* ================= HUD ================= */
@@ -841,11 +1056,13 @@ body.gl-ready #gl {
   }
   .services {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
-  .svc,
-  .svc + .svc {
-    padding: 24px 0 28px;
-    border-right: 0 !important;
+  .svc {
+    padding: 22px 22px 26px;
+  }
+  .svc h4 {
+    margin-top: 16px;
   }
   .steps {
     grid-template-columns: 1fr 1fr;
@@ -870,7 +1087,12 @@ body.gl-ready #gl {
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue i::after,
   .pin .dot::after,
-  .eyebrow .dot {
+  .eyebrow .dot,
+  .pill .dot,
+  .shine,
+  .marquee-track,
+  .aurora i,
+  .btn-shine::after {
     animation: none;
   }
   html {

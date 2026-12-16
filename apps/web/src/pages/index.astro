@@ -4,6 +4,7 @@ import ProjectChapter from '../components/home/ProjectChapter.astro';
 import SectionHead from '../components/home/SectionHead.astro';
 import { projects, services, steps, stack, UPWORK_URL } from '../content/site';
 import watchImg from '../assets/projects/watch.jpg';
+import { withBase } from '../lib/paths';
 import '../styles/home.css';
 
 const rail = [
@@ -15,6 +16,8 @@ const rail = [
   { id: 'contact', label: 'Contact' },
 ];
 const liveDemos = projects.filter((p) => p.href).length;
+// The headline's second line cycles through what gets built; the first word is what shows without JavaScript.
+const rotatorWords = ['experiences', 'configurators', 'model viewers', 'storefronts', 'build guides'];
 ---
 
 <BaseLayout
@@ -83,17 +86,28 @@ const liveDemos = projects.filter((p) => p.href).length;
   <main class="page" id="main">
     <section class="hero" id="top" data-shot="hero">
       <div class="hero-copy">
-        <div class="eyebrow" data-rv="fade">
-          <span class="dot"></span>3D Web Developer · Available
-        </div>
+        <a class="pill" href={withBase('studio/')} data-rv="fade" data-cursor>
+          <span class="pill-tag">
+            <span class="dot"></span>Available
+          </span>
+          <span class="pill-text">New: read a PDF floor plan into 3D</span>
+          <span class="pill-arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
         <h1 class="display" data-rv-group>
           <span class="mask-line" data-rv-mask>
             <span>
-              I build <em>3D</em>
+              I build <em class="shine">3D</em>
             </span>
           </span>
           <span class="mask-line" data-rv-mask>
-            <span>experiences</span>
+            <span>
+              <span class="sr-only">experiences</span>
+              <span class="rotator" id="rotator" data-words={rotatorWords.join('|')} aria-hidden="true">
+                {rotatorWords[0]}
+              </span>
+            </span>
           </span>
           <span class="mask-line" data-rv-mask>
             <span>for the web.</span>
@@ -158,9 +172,9 @@ const liveDemos = projects.filter((p) => p.href).length;
           lines={['3D that <em>sells</em>, explains', 'or gets work done.']}
           lede="From a single 3D hero section to a full configurator with checkout — front end, back end and the 3D in between."
         />
-        <div class="services">
+        <div class="services" id="services-grid">
           {services.map((s, i) => (
-            <div class="svc" data-rv="up">
+            <div class="svc" data-rv="up" data-spot>
               <span class="n">/{String(i + 1).padStart(2, '0')}</span>
               <h4>{s.title}</h4>
               <p>{s.body}</p>
@@ -186,15 +200,33 @@ const liveDemos = projects.filter((p) => p.href).length;
             </div>
           ))}
         </div>
-        <div class="stack" data-rv="up">
-          {stack.map((s) => (
-            <span>{s}</span>
+        <div class="marquee" data-rv="up">
+          <ul class="sr-only">
+            {stack.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+          {[0, 1].map((row) => (
+            <div class:list={['marquee-row', { rev: row === 1 }]} aria-hidden="true">
+              {[0, 1].map(() => (
+                <div class="marquee-track">
+                  {(row === 0 ? stack : [...stack].reverse()).map((s) => (
+                    <span>{s}</span>
+                  ))}
+                </div>
+              ))}
+            </div>
           ))}
         </div>
       </div>
     </section>
 
     <section class="contact" id="contact" data-shot="contact">
+      <div class="aurora" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
       <div class="eyebrow" data-rv="fade">
         04 — Let's talk
       </div>
@@ -212,7 +244,7 @@ const liveDemos = projects.filter((p) => p.href).length;
         Send me what you have — photos, models or just an idea — and I'll reply with the simplest way to get there.
       </p>
       <div data-rv="up">
-        <a class="btn btn-primary btn-lg" href={UPWORK_URL} target="_blank" rel="noopener" data-cursor>
+        <a class="btn btn-primary btn-lg btn-shine" href={UPWORK_URL} target="_blank" rel="noopener" data-cursor>
           Hire me on Upwork →
         </a>
       </div>
@@ -228,11 +260,14 @@ const liveDemos = projects.filter((p) => p.href).length;
     import { initReveals } from '../lib/dom/reveal';
     import { initCursor, initRail, initStickyNav } from '../lib/dom/chrome';
     import { hasWebGL } from '@meridian/three-core/support';
+    import { initSpotlight, initWordRotator } from '../scripts/home/motion';
 
     initReveals();
     initStickyNav(document.getElementById('nav'));
     initRail(document.getElementById('rail'));
     initCursor(document.getElementById('cursor'));
+    initWordRotator(document.getElementById('rotator'));
+    initSpotlight(document.getElementById('services-grid'));
 
     // The text is the first paint. The room (Three.js, ~150 kB gzipped) loads once the browser is idle.
     if (hasWebGL()) {
